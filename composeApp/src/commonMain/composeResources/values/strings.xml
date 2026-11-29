@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <string name="app_name">CinemaPro</string>
+    <string name="no_internet">Нету интернета</string>
+    <string name="server_error">Ошибка сервера</string>
+    <string name="unknown_error">Неизвестная ошибка</string>
+    <string name="april">Апрель</string>
+    <string name="august">Август</string>
+    <string name="december">Декабрь</string>
+    <string name="february">Февраль</string>
+    <string name="january">Январь</string>
+    <string name="july">Июль</string>
+    <string name="june">Июнь</string>
+    <string name="march">Март</string>
+    <string name="may">Май</string>
+    <string name="november">Ноябрь</string>
+    <string name="october">Октябрь</string>
+    <string name="september">Сентябрь</string>
+    <string name="not_valid_email">Email не валидный</string>
+    <string name="password_dont_match">Пароли не совпадают</string>
+    <string name="no_digit_or_letters">Используйте заглавные буквы и числа</string>
+    <string name="empty_text">Поле не может быть пустым</string>
+    <string name="short_password">Пароль слишком короткий</string>
+    <string name="not_valid_login">Логин может содержать только буквы</string>
+    <string name="not_valid_card">Неправильный номер карты</string>
+    <string name="INVALID_LENGTH">Неверная длина</string>
+    <string name="not_valid_card_date">Неправильная дата</string>
+</resources>
