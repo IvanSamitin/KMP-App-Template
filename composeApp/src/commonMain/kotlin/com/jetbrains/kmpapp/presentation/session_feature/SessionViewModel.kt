@@ -2,10 +2,10 @@ package com.jetbrains.kmpapp.presentation.session_feature
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jetbrains.kmpapp.data.repository.UserRepository
+import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
-import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
-import com.jetbrains.kmpapp.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -13,10 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SessionViewModel(
-    private val sessionUi: SessionUi,
-    private val userRepository: UserRepository,
-) : ViewModel() {
+class SessionViewModel(private val sessionUi: SessionUi, private val userRepository: UserRepository) : ViewModel() {
 
     private var hasLoadedInitialData = false
 
@@ -31,7 +28,7 @@ class SessionViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = SessionState()
+            initialValue = SessionState(),
         )
 
     private fun loadData() {
@@ -55,7 +52,7 @@ class SessionViewModel(
                     _state.value = _state.value.copy(
                         selectedSeats = action.selectedSeat,
                         numberOfSelected = action.selectedSeat.size,
-                        summaryPrice = action.selectedSeat.size * sessionUi.session.listSelectedSeat.minOf { it.price }
+                        summaryPrice = action.selectedSeat.size * sessionUi.session.listSelectedSeat.minOf { it.price },
                     )
                 } else {
                     updateDialog(true)
@@ -69,13 +66,17 @@ class SessionViewModel(
             is SessionAction.ToPayment -> {
                 viewModelScope.launch {
                     userRepository.getIsLogin().collect {
-                        if (!it) NavigationChannel.sendEvent(NavigationEvent.NavigateToRegistration)
-                        else NavigationChannel.sendEvent(NavigationEvent.OnPaymentClick(
-                            sessionId = _state.value.sessionUi?.session?.id!!,
-                            seats = _state.value.selectedSeats
-                        ))
+                        if (!it) {
+                            NavigationChannel.sendEvent(NavigationEvent.NavigateToRegistration)
+                        } else {
+                            NavigationChannel.sendEvent(
+                                NavigationEvent.OnPaymentClick(
+                                    sessionId = _state.value.sessionUi?.session?.id!!,
+                                    seats = _state.value.selectedSeats,
+                                ),
+                            )
+                        }
                     }
-
                 }
             }
         }

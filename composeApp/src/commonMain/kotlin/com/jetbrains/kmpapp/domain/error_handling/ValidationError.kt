@@ -11,6 +11,6 @@ sealed interface ValidationError : Error {
         NOT_VALID_CARD_DATE,
         NOT_VALID_CARD,
         INVALID_LENGTH,
-        UNKNOWN
+        UNKNOWN,
     }
 }

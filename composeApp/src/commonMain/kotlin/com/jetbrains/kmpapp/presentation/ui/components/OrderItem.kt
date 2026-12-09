@@ -29,9 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-
-import com.jetbrains.kmpapp.presentation.ui.util.TicketShape
 import com.jetbrains.kmpapp.domain.model.Order
+import com.jetbrains.kmpapp.presentation.ui.util.TicketShape
 import kmp_app_template.composeapp.generated.resources.Res
 import kmp_app_template.composeapp.generated.resources.barcode_test
 import org.jetbrains.compose.resources.painterResource
@@ -42,8 +41,8 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
         modifier = modifier
             .fillMaxWidth()
             .clip(
-                TicketShape()
-            )
+                TicketShape(),
+            ),
     ) {
         val isDarkTheme = isSystemInDarkTheme()
 
@@ -61,11 +60,11 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                 .blur(radius = 4.dp)
                 .fillMaxSize(),
 
-            contentScale = ContentScale.FillHeight
+            contentScale = ContentScale.FillHeight,
         )
         Card(
             colors = CardDefaults.cardColors()
-                .copy(containerColor = Color.Unspecified.copy(alpha = 0.1f))
+                .copy(containerColor = Color.Unspecified.copy(alpha = 0.1f)),
         ) {
             Box(
                 modifier = Modifier
@@ -73,19 +72,21 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 cardMainGradientColor,
-                                Color(0xFF141414).copy(alpha = 0.25f)
-                            )
-                        )
-                    )
+                                Color(0xFF141414).copy(alpha = 0.25f),
+                            ),
+                        ),
+                    ),
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
                 ) {
                     Text(
-                        text = order.movie.name, color = Color.White, fontSize = 32.sp,
+                        text = order.movie.name,
+                        color = Color.White,
+                        fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                     )
 
@@ -93,19 +94,19 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                         text = order.hall.name,
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
                     )
 
                     Text(
                         text = order.session.startTime,
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceAround
+                        horizontalArrangement = Arrangement.SpaceAround,
                     ) {
                         val seatList = order.listSeat
                             .sortedBy { it.rowNumber }
@@ -148,7 +149,7 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             colors = CardDefaults.cardColors()
-                .copy(containerColor = Color.Unspecified.copy(alpha = 0.1f))
+                .copy(containerColor = Color.Unspecified.copy(alpha = 0.1f)),
         ) {
             Box(
                 modifier = Modifier
@@ -156,18 +157,17 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color(0xFF141414).copy(alpha = 0.3f),
-                                cardMainGradientColor
-                            )
-                        )
-                    )
+                                cardMainGradientColor,
+                            ),
+                        ),
+                    ),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxHeight(0.25f)
-
                         .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     if (order.ticketNumber == null) {
                         Text(
@@ -175,7 +175,7 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
                             color = Color.White,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier
+                            modifier = Modifier,
                         )
                     } else {
                         Image(
@@ -194,4 +194,3 @@ fun OrderItem(modifier: Modifier = Modifier, order: Order) {
         }
     }
 }
-

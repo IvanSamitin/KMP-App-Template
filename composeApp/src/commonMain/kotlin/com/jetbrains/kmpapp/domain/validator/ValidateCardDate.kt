@@ -1,14 +1,12 @@
 package com.jetbrains.kmpapp.domain.validator
 
-
-
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.error_handling.ValidationError
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 class ValidateCardDate {
 
@@ -37,12 +35,10 @@ class ValidateCardDate {
 
         val cardDate = LocalDate(year, month, 1)
 
-
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
-        //добавь преобразование до последнего числа месяца ебланище
+        // добавь преобразование до последнего числа месяца ебланище
 
         return cardDate >= today
     }
 }
-

@@ -12,5 +12,4 @@ data class RegistrationState(
     val repeatedPassword: String = "",
     val repeatedPasswordError: UiText? = null,
 
-
 )

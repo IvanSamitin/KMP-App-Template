@@ -12,14 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-
 @Composable
 fun CinemaScreen() {
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(45.dp)
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         val width = size.width
         val height = size.height
@@ -31,7 +30,7 @@ fun CinemaScreen() {
             useCenter = false,
             topLeft = Offset(0f, 0f),
             size = Size(width, height * 2),
-            style = Stroke(width = 4f)
+            style = Stroke(width = 4f),
         )
     }
 }

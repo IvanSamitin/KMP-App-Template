@@ -98,27 +98,26 @@ import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import com.jetbrains.kmpapp.presentation.ui.util.BackHandler
 import com.jetbrains.kmpapp.presentation.ui.util.shimmerEffect
 import com.jetbrains.kmpapp.presentation.ui.util.toggleList
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SharedTransitionScope.ListFilmRoot(
     viewModel: ListFilmViewModel = koinViewModel(),
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ListFilmScreen(
         state = state,
         animatedVisibilityScope = animatedVisibilityScope,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -147,7 +146,7 @@ fun SharedTransitionScope.ListFilmScreen(
 
     BackHandler(
         !(state.isMenuOpen && state.showCityPicker) &&
-                (state.isCalendarOpen || state.isMenuOpen)
+            (state.isCalendarOpen || state.isMenuOpen),
     ) {
         onAction(ListFilmAction.CloseAllBottomShield)
     }
@@ -162,7 +161,7 @@ fun SharedTransitionScope.ListFilmScreen(
                 state = state,
                 onAction = onAction,
                 animatedVisibilityScope = animatedVisibilityScope,
-                pagerState = pagerState
+                pagerState = pagerState,
             )
         }
     }
@@ -174,24 +173,24 @@ private fun PreLoader() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .padding(WindowInsets.safeDrawing.asPaddingValues())
+            .padding(WindowInsets.safeDrawing.asPaddingValues()),
     ) {
         Column(Modifier.width(350.dp)) {
             Box(
                 Modifier
                     .aspectRatio(0.7f / 1f)
                     .clip(
-                        RoundedCornerShape(12.dp)
+                        RoundedCornerShape(12.dp),
                     )
                     .width(350.dp)
-                    .shimmerEffect()
+                    .shimmerEffect(),
             )
             Spacer(Modifier.height(16.dp))
 
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column {
                     Spacer(
@@ -199,7 +198,7 @@ private fun PreLoader() {
                             .height(25.dp)
                             .fillMaxWidth(0.6f)
                             .clip(RoundedCornerShape(4.dp))
-                            .shimmerEffect()
+                            .shimmerEffect(),
                     )
 
                     Spacer(Modifier.height(8.dp))
@@ -209,7 +208,7 @@ private fun PreLoader() {
                             .height(20.dp)
                             .fillMaxWidth(0.4f)
                             .clip(RoundedCornerShape(4.dp))
-                            .shimmerEffect()
+                            .shimmerEffect(),
                     )
                 }
                 Spacer(Modifier.size(20.dp).clip(CircleShape).shimmerEffect())
@@ -218,7 +217,7 @@ private fun PreLoader() {
             Spacer(
                 Modifier.height(36.dp).fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .shimmerEffect()
+                    .shimmerEffect(),
             )
         }
     }
@@ -272,13 +271,13 @@ fun SharedTransitionScope.MainMenu(
                     Modifier
                         .graphicsLayer {
                             val pageOffset = (
-                                    (pagerState.currentPage - page) + pagerState
-                                        .currentPageOffsetFraction
-                                    ).absoluteValue
+                                (pagerState.currentPage - page) + pagerState
+                                    .currentPageOffsetFraction
+                                ).absoluteValue
                             alpha = lerp(
                                 start = 0.25f,
                                 stop = 1f,
-                                fraction = 1f - pageOffset.coerceIn(0f, 1f)
+                                fraction = 1f - pageOffset.coerceIn(0f, 1f),
                             )
                         }
                         .fillMaxHeight()
@@ -289,11 +288,12 @@ fun SharedTransitionScope.MainMenu(
                                         onAction(ListFilmAction.CloseAllBottomShield)
                                     }
                                     .blur(radius = animatedBlurRadius)
-                            } else Modifier
+                            } else {
+                                Modifier
+                            },
                         ),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-
                     val scrollState = rememberLazyListState()
                     LaunchedEffect(pagerState.currentPage, state.listSchedule) {
                         scrollState.animateScrollToItem(0)
@@ -304,7 +304,7 @@ fun SharedTransitionScope.MainMenu(
                         state = state,
                         animatedVisibilityScope = animatedVisibilityScope,
                         scrollState = scrollState,
-                        onAction = onAction
+                        onAction = onAction,
                     )
                 }
             }
@@ -323,13 +323,13 @@ fun SharedTransitionScope.MainMenu(
                     .padding(horizontal = 12.dp),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.elevatedCardColors()
-                    .copy(containerColor = CardDefaults.cardColors().containerColor.copy(alpha = 0.95f))
+                    .copy(containerColor = CardDefaults.cardColors().containerColor.copy(alpha = 0.95f)),
 
             ) {
                 var selectedDate by rememberSaveable {
                     mutableIntStateOf(
                         Clock.System.todayIn(TimeZone.currentSystemDefault())
-                            .dayOfYear
+                            .dayOfYear,
                     )
                 }
                 AnimatedVisibility(state.isCalendarOpen) {
@@ -346,7 +346,7 @@ fun SharedTransitionScope.MainMenu(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = 4.dp),
                 ) {
                     SegmentedControl(
                         options = toggleList,
@@ -355,12 +355,12 @@ fun SharedTransitionScope.MainMenu(
                             onAction(
                                 ListFilmAction.ToggleButtonClick(
                                     TabType.Companion.fromIndex(
-                                        it
-                                    )
-                                )
+                                        it,
+                                    ),
+                                ),
                             )
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = {
                         onAction(ListFilmAction.OpenMenu)
@@ -385,10 +385,10 @@ private fun BlurredBackground(onClick: () -> Unit) {
             .background(Color.DarkGray.copy(alpha = 0.1f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null
+                indication = null,
             ) {
                 onClick()
-            }
+            },
 
     )
 }
@@ -400,14 +400,13 @@ fun BottomMenu(
     state: ListFilmState,
     onAction: (ListFilmAction) -> Unit,
 ) {
-
     AnimatedContent(
-        targetState = state.showCityPicker
+        targetState = state.showCityPicker,
     ) { isVisible ->
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(8.dp)
+                .padding(8.dp),
         ) {
             if (!isVisible) {
                 if (state.isUserLogin) {
@@ -416,16 +415,16 @@ fun BottomMenu(
                             .padding(horizontal = 8.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column {
                             Text(
                                 text = "Профиль",
-                                style = MaterialTheme.typography.headlineMedium
+                                style = MaterialTheme.typography.headlineMedium,
                             )
                             Text(
                                 text = "ivsers5@gmail.com",
-                                style = MaterialTheme.typography.bodyLarge
+                                style = MaterialTheme.typography.bodyLarge,
                             )
                         }
                         IconButton(onClick = {
@@ -433,22 +432,20 @@ fun BottomMenu(
                         }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                                contentDescription = null
+                                contentDescription = null,
                             )
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-
                 } else {
                     Button(
                         onClick = {
                             onAction(ListFilmAction.NavigateToRegistration)
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(text = "Войти", style = MaterialTheme.typography.titleLarge)
                     }
-
                 }
                 BottomMenuItem(text = "Заказы", enabled = state.isUserLogin) {
                     onAction(ListFilmAction.NavigateToOrders)
@@ -460,24 +457,23 @@ fun BottomMenu(
                 BottomMenuItem(text = "О кинотеатре", enabled = true) {
                     onAction(ListFilmAction.NavigateToAboutCinema)
                 }
-
             } else {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
-                            contentAlignment = Alignment.CenterStart
+                            contentAlignment = Alignment.CenterStart,
                         ) {
                             IconButton(onClick = { onAction(ListFilmAction.UpdateCityPicker) }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                    contentDescription = null
+                                    contentDescription = null,
                                 )
                             }
                         }
@@ -485,7 +481,7 @@ fun BottomMenu(
                         Text(
                             text = "Выберете город",
                             style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier
+                            modifier = Modifier,
                         )
                         Spacer(Modifier.weight(1f))
                     }
@@ -507,7 +503,7 @@ fun BottomMenuItem(
     text: String,
     enabled: Boolean,
     extendedText: String? = null,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column {
         Row(
@@ -516,12 +512,12 @@ fun BottomMenuItem(
             modifier = modifier
                 .fillMaxWidth()
                 .clickable(enabled = enabled) { onClick() }
-                .padding(8.dp)
+                .padding(8.dp),
         ) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleLarge,
-                color = if (enabled) Color.Unspecified else Color.Gray
+                color = if (enabled) Color.Unspecified else Color.Gray,
             )
             Row {
                 extendedText?.let {
@@ -530,7 +526,7 @@ fun BottomMenuItem(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = if (enabled) LocalContentColor.current else Color.Gray
+                    tint = if (enabled) LocalContentColor.current else Color.Gray,
                 )
             }
         }
@@ -545,7 +541,7 @@ fun SharedTransitionScope.FilmItem(
     animatedVisibilityScope: AnimatedVisibilityScope?,
     state: ListFilmState,
     onAction: (ListFilmAction) -> Unit,
-    scrollState: LazyListState = rememberLazyListState()
+    scrollState: LazyListState = rememberLazyListState(),
 ) {
     LazyColumn(
         modifier = modifier
@@ -553,7 +549,7 @@ fun SharedTransitionScope.FilmItem(
             .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
         state = scrollState,
-        contentPadding = WindowInsets.safeDrawing.asPaddingValues()
+        contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
     ) {
         item {
             Box {
@@ -572,14 +568,16 @@ fun SharedTransitionScope.FilmItem(
                                 .then(
                                     animatedVisibilityScope?.let {
                                         Modifier.sharedBounds(
-                                            sharedContentState = rememberSharedContentState(key = "image/${schedule.movie.image}"),
+                                            sharedContentState = rememberSharedContentState(
+                                                key = "image/${schedule.movie.image}",
+                                            ),
                                             animatedVisibilityScope = animatedVisibilityScope,
                                             clipInOverlayDuringTransition = OverlayClip(
-                                                RoundedCornerShape(8.dp)
-                                            )
+                                                RoundedCornerShape(8.dp),
+                                            ),
                                         )
-                                    } ?: Modifier
-                                )
+                                    } ?: Modifier,
+                                ),
 
                         ) {
                             Image(
@@ -588,14 +586,13 @@ fun SharedTransitionScope.FilmItem(
                                 modifier = Modifier
                                     .width(350.dp)
                                     .clip(
-                                        RoundedCornerShape(8.dp)
+                                        RoundedCornerShape(8.dp),
                                     )
-
                                     .clickable {
                                         onAction(
                                             ListFilmAction.MovieClick(
                                                 schedule.movie,
-                                            )
+                                            ),
                                         )
                                     },
 
@@ -604,12 +601,12 @@ fun SharedTransitionScope.FilmItem(
                             Box(modifier = Modifier.padding(8.dp)) {
                                 ElevatedCard(
                                     colors = CardDefaults.cardColors()
-                                        .copy(containerColor = Color.DarkGray.copy(alpha = 0.7f))
+                                        .copy(containerColor = Color.DarkGray.copy(alpha = 0.7f)),
                                 ) {
                                     Text(
                                         text = schedule.movie.age,
                                         modifier = Modifier.padding(8.dp),
-                                        color = Color.White
+                                        color = Color.White,
                                     )
                                 }
                             }
@@ -622,10 +619,9 @@ fun SharedTransitionScope.FilmItem(
                                 .width(350.dp)
                                 .aspectRatio(0.7f / 1f)
                                 .clip(
-                                    RoundedCornerShape(12.dp)
+                                    RoundedCornerShape(12.dp),
                                 )
-
-                                .shimmerEffect()
+                                .shimmerEffect(),
                         )
                     }
                 }
@@ -634,16 +630,16 @@ fun SharedTransitionScope.FilmItem(
         item {
             Spacer(Modifier.height(8.dp))
 
-
             schedule.listCinemaSchedule.forEachIndexed { index, schedules ->
                 CinemaDropDownMenu(
                     isOpen = schedule.listCinemaSchedule.size == 1,
                     cinemaSchedule = schedules,
                     movie = schedule.movie,
-                    onAction = onAction
+                    onAction = onAction,
                 )
-                if (schedule.listCinemaSchedule.size - 1 != index)
+                if (schedule.listCinemaSchedule.size - 1 != index) {
                     Spacer(modifier = Modifier.height(8.dp))
+                }
             }
 
             Spacer(Modifier.height(40.dp))
@@ -657,14 +653,14 @@ fun CinemaDropDownMenu(
     cinemaSchedule: CinemaSchedule,
     isOpen: Boolean = false,
     movie: Movie,
-    onAction: (ListFilmAction) -> Unit
+    onAction: (ListFilmAction) -> Unit,
 ) {
     var isOpen by remember {
         mutableStateOf(isOpen)
     }
 
     val animateRotation by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f
+        targetValue = if (isOpen) 180f else 0f,
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -677,7 +673,7 @@ fun CinemaDropDownMenu(
                 .clip(RoundedCornerShape(6.dp))
                 .clickable {
                     isOpen = !isOpen
-                }
+                },
 
         ) {
             Column {
@@ -685,11 +681,11 @@ fun CinemaDropDownMenu(
 
                 Text(
                     text = cinemaSchedule.cinema.name,
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(
                     text = "$sessionCount сеанса",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
 
@@ -698,7 +694,7 @@ fun CinemaDropDownMenu(
                 contentDescription = null,
                 modifier = Modifier.graphicsLayer {
                     rotationZ = animateRotation
-                }
+                },
             )
         }
 
@@ -716,7 +712,7 @@ fun CinemaDropDownMenu(
 fun HallScheduleList(
     listHallSchedule: List<HallSchedule>,
     onAction: (ListFilmAction) -> Unit,
-    movie: Movie
+    movie: Movie,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         listHallSchedule.forEach { hallSchedule ->
@@ -725,7 +721,7 @@ fun HallScheduleList(
                 modifier = Modifier.padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                maxItemsInEachRow = 3
+                maxItemsInEachRow = 3,
             ) {
                 hallSchedule.sessions.forEach {
                     Card(
@@ -738,11 +734,11 @@ fun HallScheduleList(
                                         SessionUi(
                                             session = it,
                                             hall = hallSchedule.hall,
-                                            movie = movie
-                                        )
-                                    )
+                                            movie = movie,
+                                        ),
+                                    ),
                                 )
-                            }
+                            },
                     ) {
                         Column(
                             modifier = Modifier
@@ -754,11 +750,11 @@ fun HallScheduleList(
                                 text = it.startTime,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.labelLarge,
-                                fontSize = 20.sp
+                                fontSize = 20.sp,
                             )
                             Text(
                                 text = "От ${it.listSelectedSeat.minOf { it.price }} руб",
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }

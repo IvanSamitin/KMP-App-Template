@@ -15,12 +15,10 @@ import io.github.alexzhirkevich.cupertino.adaptive.MaterialThemeSpec
 import io.github.alexzhirkevich.cupertino.adaptive.Theme
 import org.koin.compose.getKoin
 
-
 @OptIn(ExperimentalCupertinoApi::class)
 @Composable
 fun App() {
     CinemaProTheme {
-
         Scaffold(
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -34,12 +32,12 @@ fun App() {
 @Composable
 fun MyTheme(
     theme: Theme,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     AdaptiveTheme(
         target = theme,
         material = MaterialThemeSpec.Default(),
         cupertino = CupertinoThemeSpec.Default(),
-        content = content
+        content = content,
     )
 }

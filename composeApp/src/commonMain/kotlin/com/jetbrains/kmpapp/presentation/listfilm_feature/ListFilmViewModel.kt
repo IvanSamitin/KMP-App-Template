@@ -1,8 +1,13 @@
 package com.jetbrains.kmpapp.presentation.listfilm_feature
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jetbrains.kmpapp.data.repository.CalendarRepository
+import com.jetbrains.kmpapp.data.repository.CityRepository
+import com.jetbrains.kmpapp.data.repository.ScheduleRepository
+import com.jetbrains.kmpapp.data.repository.UserRepository
+import com.jetbrains.kmpapp.domain.error_handling.onError
+import com.jetbrains.kmpapp.domain.error_handling.onSuccess
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent.AboutCinema
@@ -10,12 +15,9 @@ import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent.NavigateToListO
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent.NavigateToRegistration
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent.OnMovieDetailsClick
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent.OnSessionClick
-import com.jetbrains.kmpapp.data.repository.CalendarRepository
-import com.jetbrains.kmpapp.data.repository.CityRepository
-import com.jetbrains.kmpapp.data.repository.ScheduleRepository
-import com.jetbrains.kmpapp.data.repository.UserRepository
-import com.jetbrains.kmpapp.domain.error_handling.onError
-import com.jetbrains.kmpapp.domain.error_handling.onSuccess
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
@@ -31,9 +33,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
 @OptIn(ExperimentalTime::class)
 class ListFilmViewModel(
@@ -65,7 +64,7 @@ class ListFilmViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = ListFilmState()
+            initialValue = ListFilmState(),
         )
 
     private fun loadCity() =
@@ -92,15 +91,14 @@ class ListFilmViewModel(
                     _state.update { it.copy(listCities = cities) }
                 }
                 .onError {
-
                 }
         }
 
-    private fun getCityId(city: String): Int{
+    private fun getCityId(city: String): Int {
         state.value.listCities.forEach {
             println(it)
             println(city)
-            if (city == it.name){
+            if (city == it.name) {
                 println("прошло")
                 return it.id
             }
@@ -116,7 +114,6 @@ class ListFilmViewModel(
                     _state.update { it.copy(listSchedule = list, isLoading = false) }
                 }
                 .onError { error ->
-
                 }
         }
     }
@@ -166,7 +163,7 @@ class ListFilmViewModel(
                     _state.update {
                         it.copy(
                             selectedButton = TabType.CALENDAR,
-                            isCalendarOpen = false
+                            isCalendarOpen = false,
                         )
                     }
 //                    loadMovie(action.data)
@@ -213,7 +210,7 @@ class ListFilmViewModel(
                     it.copy(
                         isCalendarOpen = false,
                         isMenuOpen = false,
-                        showCityPicker = false
+                        showCityPicker = false,
                     )
                 }
             }

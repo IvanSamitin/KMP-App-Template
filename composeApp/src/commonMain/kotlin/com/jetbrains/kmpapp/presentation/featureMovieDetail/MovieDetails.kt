@@ -28,22 +28,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.presentation.ui.components.CustomTopAppBar
 import com.jetbrains.kmpapp.presentation.ui.components.ErrorState
 import com.jetbrains.kmpapp.presentation.ui.components.LoadingIndicator
-import com.jetbrains.kmpapp.domain.model.Movie
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SharedTransitionScope.MovieDetailsRoot(
     viewModel: MovieDetailsViewModel = koinViewModel<MovieDetailsViewModel>(),
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     MovieDetailsScreen(
         state = state,
         onAction = viewModel::onAction,
-        animatedVisibilityScope = animatedVisibilityScope
+        animatedVisibilityScope = animatedVisibilityScope,
     )
 }
 
@@ -54,7 +54,6 @@ fun SharedTransitionScope.MovieDetailsScreen(
     state: MovieDetailsState,
     onAction: (MovieDetailsAction) -> Unit,
 ) {
-
     when {
         state.loading -> {
             LoadingIndicator()
@@ -64,12 +63,11 @@ fun SharedTransitionScope.MovieDetailsScreen(
             ErrorState(
                 modifier = Modifier,
                 onClick = { },
-                state.error
+                state.error,
             )
         }
 
         state.movieDetails != null -> {
-
             val scrollState = rememberScrollState()
             Column {
                 CustomTopAppBar(titleText = state.movieDetails.name) {
@@ -80,10 +78,10 @@ fun SharedTransitionScope.MovieDetailsScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp)
                         .verticalScroll(scrollState),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         TopCard(
                             animatedVisibilityScope = animatedVisibilityScope,
@@ -93,7 +91,7 @@ fun SharedTransitionScope.MovieDetailsScreen(
                     }
                     HorizontalDivider(
                         Modifier
-                            .padding(vertical = 8.dp)
+                            .padding(vertical = 8.dp),
                     )
 
                     MovieDescription(
@@ -120,7 +118,7 @@ fun MovieDescription(
         style = MaterialTheme.typography.bodyLarge,
         modifier = modifier.widthIn(max = 710.dp),
 
-        )
+    )
 //    description?.let {
 //        TextButton(onClick = { onAction(MovieDetailsAction.SheetUpdate) }) {
 //            Text(text = "Читать полностью")
@@ -128,41 +126,39 @@ fun MovieDescription(
 //    }
 }
 
-
 @Composable
 private fun SharedTransitionScope.TopCard(
     modifier: Modifier = Modifier,
     posterUrl: String?,
     animatedVisibilityScope: AnimatedVisibilityScope?,
 
-    ) {
+) {
     Row(
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         AsyncImage(
             model = posterUrl,
             contentDescription = null,
             modifier =
-                Modifier
-                    .padding(6.dp)
-                    .clip(
-                        RoundedCornerShape(8.dp),
-                    )
-                    .widthIn(max = 350.dp)
-                    .then(
-                        animatedVisibilityScope?.let {
-                            Modifier.sharedBounds(
-                                sharedContentState = rememberSharedContentState(key = "image/$posterUrl"),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                                clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(8.dp))
-                            )
-                        } ?: Modifier
-                    ),
+            Modifier
+                .padding(6.dp)
+                .clip(
+                    RoundedCornerShape(8.dp),
+                )
+                .widthIn(max = 350.dp)
+                .then(
+                    animatedVisibilityScope?.let {
+                        Modifier.sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = "image/$posterUrl"),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(8.dp)),
+                        )
+                    } ?: Modifier,
+                ),
         )
     }
 }
-
 
 @Composable
 private fun MovieData(
@@ -171,7 +167,7 @@ private fun MovieData(
 ) {
     Row(
         modifier = Modifier
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = 24.dp),
     ) {
         Text(
             text = "${movieDetails?.ratingKinopoisk ?: "Нет оценок"}, ",
@@ -230,11 +226,11 @@ private fun DescriptionBottomShield(
             onDismissRequest = {
                 onAction(MovieDetailsAction.SheetUpdate)
             },
-            modifier = modifier
+            modifier = modifier,
         ) {
             Text(
                 text = description ?: "Описание не добавлено",
-                modifier = Modifier.padding(horizontal = 12.dp)
+                modifier = Modifier.padding(horizontal = 12.dp),
             )
         }
     }

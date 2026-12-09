@@ -9,9 +9,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class PreferencesDataSource(
-    private val dataStore: DataStore<Preferences>
-) {
+class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
     suspend fun saveCity(name: String) {
         dataStore.edit { preferences ->
             preferences[CITY_KEY] = name

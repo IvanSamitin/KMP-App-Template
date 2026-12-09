@@ -2,16 +2,16 @@ package com.jetbrains.kmpapp.presentation.feature_registration.registration
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jetbrains.kmpapp.domain.error_handling.Result
+import com.jetbrains.kmpapp.domain.validator.ValidateEmail
+import com.jetbrains.kmpapp.domain.validator.ValidateLogin
+import com.jetbrains.kmpapp.domain.validator.ValidatePassword
+import com.jetbrains.kmpapp.domain.validator.ValidateRepeatedPassword
 import com.jetbrains.kmpapp.presentation.feature_registration.RegistrationNavigationChannel
 import com.jetbrains.kmpapp.presentation.feature_registration.RegistrationNavigationEvent
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
 import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
-import com.jetbrains.kmpapp.domain.validator.ValidateEmail
-import com.jetbrains.kmpapp.domain.error_handling.Result
-import com.jetbrains.kmpapp.domain.validator.ValidateLogin
-import com.jetbrains.kmpapp.domain.validator.ValidatePassword
-import com.jetbrains.kmpapp.domain.validator.ValidateRepeatedPassword
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,24 +53,28 @@ class RegistrationViewModel(
                     RegistrationNavigationChannel.sendEvent(RegistrationNavigationEvent.OnNavigateBack)
                 }
             }
-
         }
     }
 
     private fun submitData() {
-
         val loginResult = validateLogin(state.value.login)
         val emailResult = validateEmail(state.value.email)
         val passwordResult = validatePassword(state.value.password)
         val repeatedPasswordResult = validateRepeatedPassword(
-            state.value.password, state.value.repeatedPassword
+            state.value.password,
+            state.value.repeatedPassword,
         )
 
         _state.update {
             it.copy(
                 emailError = if (emailResult is Result.Error) emailResult.error.asUiText() else null,
                 passwordError = if (passwordResult is Result.Error) passwordResult.error.asUiText() else null,
-                repeatedPasswordError = if (repeatedPasswordResult is Result.Error) repeatedPasswordResult.error.asUiText() else null,
+                repeatedPasswordError = if (repeatedPasswordResult is Result.Error) {
+                    repeatedPasswordResult
+                        .error.asUiText()
+                } else {
+                    null
+                },
                 loginError = if (loginResult is Result.Error) loginResult.error.asUiText() else null,
             )
         }

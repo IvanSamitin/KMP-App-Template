@@ -1,7 +1,5 @@
 package com.jetbrains.kmpapp.presentation.ui.components
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
@@ -15,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.alexzhirkevich.cupertino.adaptive.AdaptiveNavigationBar
-import io.github.alexzhirkevich.cupertino.adaptive.AdaptiveTopAppBar
 import io.github.alexzhirkevich.cupertino.adaptive.ExperimentalAdaptiveApi
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
@@ -27,7 +23,7 @@ fun CustomTopAppBar(modifier: Modifier = Modifier, titleText: String, backClick:
             Text(
                 text = titleText,
                 style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         },
         navigationIcon = {
@@ -37,10 +33,10 @@ fun CustomTopAppBar(modifier: Modifier = Modifier, titleText: String, backClick:
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowLeft,
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(32.dp),
                 )
             }
-        }
+        },
     )
 //
 //    AdaptiveTopAppBar(
@@ -63,5 +59,4 @@ fun CustomTopAppBar(modifier: Modifier = Modifier, titleText: String, backClick:
 //            }
 //        }
 //    )
-
 }

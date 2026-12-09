@@ -4,22 +4,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class ToggleItem(
-    val text: String?,
-    val icon: ImageVector?
-)
+data class ToggleItem(val text: String?, val icon: ImageVector?)
 
 val toggleList = listOf(
     ToggleItem(
         text = "Сегодня",
-        icon = null
+        icon = null,
     ),
     ToggleItem(
         text = "Завтра",
-        icon = null
+        icon = null,
     ),
     ToggleItem(
         text = null,
-        icon = Icons.Default.DateRange
+        icon = Icons.Default.DateRange,
     ),
 )

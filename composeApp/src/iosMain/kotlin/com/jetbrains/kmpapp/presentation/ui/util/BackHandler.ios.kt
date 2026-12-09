@@ -7,7 +7,7 @@ import androidx.compose.ui.backhandler.BackHandler
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
-    BackHandler(enabled){
+    BackHandler(enabled) {
         onBack
     }
 }

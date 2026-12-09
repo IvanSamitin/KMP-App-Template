@@ -16,6 +16,5 @@ sealed interface PaymentAction {
 
     data object OpenOrderDialog : PaymentAction
 
-    data object NavigateHome: PaymentAction
-
+    data object NavigateHome : PaymentAction
 }

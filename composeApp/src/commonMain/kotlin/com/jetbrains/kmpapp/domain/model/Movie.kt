@@ -12,5 +12,5 @@ data class Movie(
     val genres: List<String>,
     val countries: List<String>,
     val filmLength: Int = 2,
-    val ratingKinopoisk: Double = 2.4
+    val ratingKinopoisk: Double = 2.4,
 )

@@ -36,17 +36,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
 import com.jetbrains.kmpapp.domain.model.CalendarDate
 import com.jetbrains.kmpapp.domain.model.fullDate
+import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
 @Composable
@@ -54,7 +54,7 @@ fun Calendar(
     modifier: Modifier = Modifier,
     calendars: List<CalendarDate>,
     selectedDate: Int,
-    onClick: (LocalDate) -> Unit
+    onClick: (LocalDate) -> Unit,
 ) {
     Column(modifier = modifier) {
         val zonedDateTime = Clock.System.todayIn(TimeZone.currentSystemDefault()).month.number
@@ -77,7 +77,7 @@ fun Calendar(
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             IconButton(onClick = {
                 scope.launch {
@@ -96,7 +96,7 @@ fun Calendar(
             }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
         }
@@ -104,14 +104,14 @@ fun Calendar(
         WeekDaysHeader()
 
         HorizontalPager(
-            state = pagerState
+            state = pagerState,
         ) { page ->
             val month = distinctMonths[page]
             val calendarByMonth = calendars.filter { it.month == month }
             CalendarGrid(
                 calendar = calendarByMonth,
                 selectedDate = selectedDate,
-                onClick = onClick
+                onClick = onClick,
             )
         }
 
@@ -125,13 +125,13 @@ fun WeekDaysHeader() {
 
     Row(
         horizontalArrangement = Arrangement.SpaceEvenly,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         weekDays.forEach { day ->
             Text(
                 text = day,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -141,7 +141,7 @@ fun WeekDaysHeader() {
 fun CalendarGrid(
     calendar: List<CalendarDate>,
     selectedDate: Int,
-    onClick: (LocalDate) -> Unit
+    onClick: (LocalDate) -> Unit,
 ) {
     Column {
         val weeks = getCalendarWeeks(calendar)
@@ -149,7 +149,7 @@ fun CalendarGrid(
         weeks.forEach { week ->
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 // Для каждой недели - 7 дней
                 for (dayOfWeek in 1..7) {
@@ -159,7 +159,7 @@ fun CalendarGrid(
                         date = calendarDate,
                         modifier = Modifier.weight(1f),
                         selectedDate = selectedDate,
-                        onClick = onClick
+                        onClick = onClick,
                     )
                 }
             }
@@ -172,13 +172,11 @@ fun CalendarDay(
     date: CalendarDate?,
     modifier: Modifier = Modifier,
     selectedDate: Int,
-    onClick: (LocalDate) -> Unit
+    onClick: (LocalDate) -> Unit,
 ) {
-
-
     Box(
         modifier = modifier.padding(8.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         if (date != null) {
             DateButton(
@@ -186,7 +184,7 @@ fun CalendarDay(
                 date = date.fullDate(),
                 isEnabled = date.isSelected,
                 isSelected = selectedDate == date.fullDate().dayOfYear,
-                onClick = onClick
+                onClick = onClick,
             )
         } else {
             Text(text = "", textAlign = TextAlign.Center)
@@ -201,36 +199,40 @@ private fun DateButton(
     text: String,
     isEnabled: Boolean,
     date: LocalDate,
-    onClick: (LocalDate) -> Unit
+    onClick: (LocalDate) -> Unit,
 ) {
     Box(
         modifier = modifier
             .size(30.dp)
             .clip(CircleShape)
             .background(
-                if (isSelected) MaterialTheme.colorScheme.onSecondary
-                else if (isEnabled) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                else Color.Transparent
+                if (isSelected) {
+                    MaterialTheme.colorScheme.onSecondary
+                } else if (isEnabled) {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                } else {
+                    Color.Transparent
+                },
             )
             .border(
                 width = 1.dp,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                shape = CircleShape
+                shape = CircleShape,
             )
             .then(
                 if (isEnabled) {
                     Modifier.clickable(onClick = { onClick(date) })
                 } else {
                     Modifier
-                }
-            )
+                },
+            ),
 
     ) {
         Text(
             text = text,
             textAlign = TextAlign.Center,
             color = if (isEnabled) Color.Unspecified else LocalContentColor.current.copy(alpha = 0.5f),
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier.align(Alignment.Center),
         )
     }
 }

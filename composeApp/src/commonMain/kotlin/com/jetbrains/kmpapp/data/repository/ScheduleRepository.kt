@@ -13,16 +13,10 @@ import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.domain.model.Schedule
 import com.jetbrains.kmpapp.domain.model.Seat
 import com.jetbrains.kmpapp.domain.model.Session
-
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
 
-
-class ScheduleRepository(
-    private val api: CinemaApi,
-    private val inMemoryCache: InMemoryCache
-) {
-
+class ScheduleRepository(private val api: CinemaApi, private val inMemoryCache: InMemoryCache) {
 
 //    suspend fun getMovie(date: LocalDate, city: String): Result<List<Schedule>, DataError> {
 //
@@ -66,26 +60,25 @@ class ScheduleRepository(
         val stringDate = date.format(LocalDate.Formats.ISO)
         println(stringDate)
         return api.getSchedule(cityId = city, date = stringDate)
-
     }
 }
 
 val hall1 = Hall(
     name = "IMAX Зал",
     rowNumber = 7,
-    seatNumber = 10
+    seatNumber = 10,
 )
 
 val hall2 = Hall(
     name = "3D Зал",
     rowNumber = 6,
-    seatNumber = 10
+    seatNumber = 10,
 )
 
 val hall3 = Hall(
     name = "Стандартный Зал",
     rowNumber = 16,
-    seatNumber = 10
+    seatNumber = 10,
 )
 
 val halls = listOf(hall1, hall2, hall3)
@@ -93,25 +86,29 @@ val halls = listOf(hall1, hall2, hall3)
 val movie1 = Movie(
     image = "https://kinopoiskapiunofficial.tech/images/posters/kp/258687.jpg",
     name = "Интерстеллар",
-    description = "Фантастический эпос о группе исследователей, которые используют недавно обнаруженную червоточину для преодоления огромных расстояний в путешествии за пределы нашей галактики",
+    description = "Фантастический эпос " +
+        "о группе исследователей, которые используют недавно обнаруженную " +
+        "червоточину для преодоления огромных расстояний в путешествии за " +
+        "пределы нашей галактики",
     age = "12+",
     year = 2025,
     genres = listOf("Боевик", "Фантастика"),
     countries = listOf("США", "Россия"),
     filmLength = 221,
-    ratingKinopoisk = 8.1
+    ratingKinopoisk = 8.1,
 )
 
 val movie2 = Movie(
     image = "https://kinopoiskapiunofficial.tech/images/posters/kp/447301.jpg",
     name = "Начало",
-    description = "Профессионал по проникновению в сны получает уникальную возможность совершить идеальное преступление - внедрить идею в сознание жертвы",
+    description = "Профессионал по проникновению в сны получает уникальную возможность " +
+        "совершить идеальное преступление - внедрить идею в сознание жертвы",
     age = "16+",
     year = 2025,
     genres = listOf("Боевик", "Фантастика"),
     countries = listOf("США", "Россия"),
     filmLength = 221,
-    ratingKinopoisk = 8.1
+    ratingKinopoisk = 8.1,
 )
 
 val movie3 = Movie(
@@ -123,7 +120,7 @@ val movie3 = Movie(
     genres = listOf("Боевик", "Фантастика"),
     countries = listOf("США", "Россия"),
     filmLength = 221,
-    ratingKinopoisk = 8.1
+    ratingKinopoisk = 8.1,
 )
 
 val movie4 = Movie(
@@ -135,7 +132,7 @@ val movie4 = Movie(
     genres = listOf("Боевик", "Фантастика"),
     countries = listOf("США", "Россия"),
     filmLength = 221,
-    ratingKinopoisk = 8.1
+    ratingKinopoisk = 8.1,
 )
 
 val movie5 = Movie(
@@ -147,13 +144,12 @@ val movie5 = Movie(
     genres = listOf("Боевик", "Фантастика"),
     countries = listOf("США", "Россия"),
     filmLength = 221,
-    ratingKinopoisk = 8.1
+    ratingKinopoisk = 8.1,
 )
 
 val movies = listOf(movie1, movie2, movie3, movie4, movie5)
 
 fun createMockSeats(maxRows: Int, seatsPerRow: Int, price: Int): List<Seat> {
-
     val seats = mutableListOf<Seat>()
 
     for (row in 1..maxRows) {
@@ -164,14 +160,13 @@ fun createMockSeats(maxRows: Int, seatsPerRow: Int, price: Int): List<Seat> {
                     rowNumber = row,
                     seatNumber = seat,
                     price = price, // минимум 100
-                    isReserved = false // случайно забронировано
-                )
+                    isReserved = false, // случайно забронировано
+                ),
             )
         }
     }
     return seats
 }
-
 
 fun createMockSeat(rowNumber: Int): List<Seat> {
     val seats = mutableListOf<Seat>()
@@ -182,19 +177,16 @@ fun createMockSeat(rowNumber: Int): List<Seat> {
                 rowNumber = rowNumber,
                 seatNumber = seat,
                 price = 400,
-                isReserved = false
-            )
+                isReserved = false,
+            ),
         )
-
     }
     return seats
-
 }
-
 
 val mockSeatsList1 =
     createMockSeats(maxRows = 7, seatsPerRow = 8, price = 400) + createMockSeat(8) + createMockSeat(
-        9
+        9,
     )
 val mockSeatsList2 = createMockSeats(maxRows = 6, seatsPerRow = 10, price = 300) // 6x10
 val mockSeatsList3 = createMockSeats(maxRows = 16, seatsPerRow = 10, price = 500) // 16x10
@@ -203,35 +195,35 @@ val session1 = Session(
     id = 1,
     startTime = "10:00",
     endTime = "12:49",
-    listSelectedSeat = mockSeatsList1
+    listSelectedSeat = mockSeatsList1,
 )
 
 val session2 = Session(
     id = 2,
     startTime = "13:30",
     endTime = "16:18",
-    listSelectedSeat = mockSeatsList2
+    listSelectedSeat = mockSeatsList2,
 )
 
 val session3 = Session(
     id = 3,
     startTime = "17:00",
     endTime = "19:49",
-    listSelectedSeat = mockSeatsList3
+    listSelectedSeat = mockSeatsList3,
 )
 
 val session4 = Session(
     id = 4,
     startTime = "20:30",
     endTime = "23:19",
-    listSelectedSeat = mockSeatsList1
+    listSelectedSeat = mockSeatsList1,
 )
 
 val session5 = Session(
     id = 5,
     startTime = "21:15",
     endTime = "23:54",
-    listSelectedSeat = mockSeatsList2
+    listSelectedSeat = mockSeatsList2,
 )
 
 val sessions = listOf(session1, session2, session3, session4, session5)
@@ -239,37 +231,36 @@ val sessions = listOf(session1, session2, session3, session4, session5)
 val hallSchedule1 = HallSchedule(
     id = 1,
     hall = hall1,
-    sessions = sessions
+    sessions = sessions,
 )
 
 val hallSchedule2 = HallSchedule(
     id = 2,
     hall = hall2,
-    sessions = sessions
+    sessions = sessions,
 )
 
 val hallSchedule3 = HallSchedule(
     id = 3,
     hall = hall3,
-    sessions = sessions
+    sessions = sessions,
 )
 
 val hallSchedule4 = HallSchedule(
     id = 4,
     hall = hall1,
-    sessions = sessions
+    sessions = sessions,
 )
 
 val hallSchedule5 = HallSchedule(
     id = 5,
     hall = hall2,
-    sessions = sessions
+    sessions = sessions,
 )
 
 val hallSchedules1 = listOf(hallSchedule1, hallSchedule2, hallSchedule3)
 
 val hallSchedules2 = listOf(hallSchedule4, hallSchedule5)
-
 
 val cinema1 = Cinema(
     name = "Крутой кинчик",
@@ -278,7 +269,7 @@ val cinema1 = Cinema(
     contactNumber = "+7 (934) 654-35-89",
     workingHours = "11:00 - 01:00",
     latitude = 51.48774,
-    longitude = 46.12517
+    longitude = 46.12517,
 )
 
 val cinema2 = Cinema(
@@ -288,63 +279,62 @@ val cinema2 = Cinema(
     contactNumber = "+7 (987) 768-78-23",
     workingHours = "10:00 - 02:00",
     latitude = 51.54125,
-    longitude = 46.01445
+    longitude = 46.01445,
 )
 
 val cinemaSchedule1 = CinemaSchedule(
     cinema = cinema1,
-    listHallSchedule = hallSchedules1
+    listHallSchedule = hallSchedules1,
 )
 
 val cinemaSchedule2 = CinemaSchedule(
     cinema = cinema1,
-    listHallSchedule = hallSchedules2
+    listHallSchedule = hallSchedules2,
 )
 
 val cinemaSchedule3 = CinemaSchedule(
     cinema = cinema2,
-    listHallSchedule = hallSchedules1
+    listHallSchedule = hallSchedules1,
 )
 
 val cinemaSchedule4 = CinemaSchedule(
     cinema = cinema2,
-    listHallSchedule = hallSchedules2
+    listHallSchedule = hallSchedules2,
 )
 
 val schedule1 = Schedule(
     date = "22.09.2025",
     movie = movie1,
-    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule3)
+    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule3),
 )
 
 val schedule2 = Schedule(
     date = "22.09.2025",
     movie = movie2,
-    listCinemaSchedule = listOf(cinemaSchedule1)
+    listCinemaSchedule = listOf(cinemaSchedule1),
 )
 
 val schedule3 = Schedule(
     date = "22.09.2025",
     movie = movie3,
-    listCinemaSchedule = listOf(cinemaSchedule2, cinemaSchedule4)
+    listCinemaSchedule = listOf(cinemaSchedule2, cinemaSchedule4),
 )
 
 val schedule4 = Schedule(
     date = "23.09.2025",
     movie = movie4,
-    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule2)
+    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule2),
 )
 
 val schedule5 = Schedule(
     date = "23.09.2025",
     movie = movie5,
-    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule2)
+    listCinemaSchedule = listOf(cinemaSchedule1, cinemaSchedule2),
 )
 
 val schedules1 = listOf(schedule1, schedule2, schedule3)
 
 val schedules2 = listOf(schedule4, schedule5)
-
 
 val calendarSepDto = listOf(
     CalendarDto(isSelected = false, date = "2025-11-01T00:00:00"),
@@ -376,7 +366,7 @@ val calendarSepDto = listOf(
     CalendarDto(isSelected = false, date = "2025-11-27T00:00:00"),
     CalendarDto(isSelected = false, date = "2025-11-28T00:00:00"),
     CalendarDto(isSelected = false, date = "2025-11-29T00:00:00"),
-    CalendarDto(isSelected = false, date = "2025-11-30T00:00:00")
+    CalendarDto(isSelected = false, date = "2025-11-30T00:00:00"),
 )
 
 val calendarOctDto = listOf(
@@ -410,7 +400,7 @@ val calendarOctDto = listOf(
     CalendarDto(isSelected = true, date = "2025-10-28T00:00:00"),
     CalendarDto(isSelected = false, date = "2025-10-29T00:00:00"),
     CalendarDto(isSelected = false, date = "2025-10-30T00:00:00"),
-    CalendarDto(isSelected = false, date = "2025-10-31T00:00:00")
+    CalendarDto(isSelected = false, date = "2025-10-31T00:00:00"),
 )
 
 val calendars: List<CalendarDto> = calendarSepDto + calendarOctDto

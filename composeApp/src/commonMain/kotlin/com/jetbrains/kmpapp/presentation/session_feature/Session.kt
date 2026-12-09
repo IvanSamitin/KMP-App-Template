@@ -46,13 +46,13 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SessionRoot(
-    viewModel: SessionViewModel = koinViewModel()
+    viewModel: SessionViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     SessionScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
 
@@ -64,11 +64,11 @@ fun SessionScreen(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         CustomTopAppBar(
             titleText = state.sessionUi?.movie?.name.toString(),
-            backClick = { onAction(SessionAction.NavigateBack) }
+            backClick = { onAction(SessionAction.NavigateBack) },
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,19 +76,19 @@ fun SessionScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
         ) {
             Text(
                 text = state.sessionUi?.session?.startTime ?: "",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
             Text(
                 text = state.sessionUi?.hall?.name ?: "",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
             Text(
                 text = "Конец - ${state.sessionUi?.session?.endTime}",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
 
             Hall(
@@ -96,23 +96,23 @@ fun SessionScreen(
                     .fillMaxWidth()
                     .padding(8.dp),
                 state = state,
-                onAction = onAction
+                onAction = onAction,
             )
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 8.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SeatInfo(title = "Выбранно", color = SeatColor.freeSeat)
                     SeatInfo(
                         title = "${state.sessionUi?.session?.listSelectedSeat?.minOf { it.price }} Р",
-                        color = SeatColor.selectedSeat
+                        color = SeatColor.selectedSeat,
                     )
                     SeatInfo(title = "Занято", color = SeatColor.busySeat)
                 }
@@ -123,7 +123,6 @@ fun SessionScreen(
         }
 
         if (state.showAlertDialog) {
-
             AlertDialog(
                 confirmButton = {
                     Button(onClick = {
@@ -140,7 +139,7 @@ fun SessionScreen(
                 },
                 text = {
                     Text(text = "За один раз можно заказть не более 5 билетов")
-                }
+                },
             )
         }
     }
@@ -150,11 +149,11 @@ fun SessionScreen(
 fun FinallyPrice(
     modifier: Modifier = Modifier,
     state: SessionState,
-    onAction: (SessionAction) -> Unit
+    onAction: (SessionAction) -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.padding(top = 8.dp).safeDrawingPadding().padding(horizontal = 8.dp)
+        modifier = modifier.padding(top = 8.dp).safeDrawingPadding().padding(horizontal = 8.dp),
 
     ) {
         Row {
@@ -166,27 +165,26 @@ fun FinallyPrice(
                 onAction(SessionAction.ToPayment)
             },
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Text(text = "Далее")
         }
     }
 }
 
-
 @Composable
 fun SeatInfo(modifier: Modifier = Modifier, title: String, color: Color) {
     Row(
         modifier = modifier.padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(15.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(
-                    color = color
-                )
+                    color = color,
+                ),
         )
         Spacer(Modifier.width(4.dp))
         Text(text = title, style = MaterialTheme.typography.bodySmall)
@@ -215,15 +213,15 @@ fun Hall(
                 seatsByRow.forEach { (rowNumber, seatsInRow) ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Center,
                     ) {
                         Text(
                             text = rowNumber.toString(),
-                            modifier = Modifier.padding(end = 4.dp)
+                            modifier = Modifier.padding(end = 4.dp),
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                            horizontalArrangement = Arrangement.Center,
                         ) {
                             seatsInRow.forEach {
                                 val isSelected = it in state.selectedSeats
@@ -233,7 +231,13 @@ fun Hall(
                                         .padding(2.dp)
                                         .clip(RoundedCornerShape(percent = 25))
                                         .background(
-                                            color = if (it.isReserved) SeatColor.busySeat else if (isSelected) SeatColor.selectedSeat else SeatColor.freeSeat
+                                            color = if (it.isReserved) {
+                                                SeatColor.busySeat
+                                            } else if (isSelected) {
+                                                SeatColor.selectedSeat
+                                            } else {
+                                                SeatColor.freeSeat
+                                            },
                                         )
                                         .clickable(!it.isReserved) {
                                             val newSet = if (isSelected) {
@@ -242,21 +246,20 @@ fun Hall(
                                                 selectedSeats + it
                                             }
                                             onAction(SessionAction.SelectedSeat(newSet))
-                                        }
+                                        },
                                 ) {
                                     if (isSelected) {
                                         Text(
                                             text = (it.seatNumber).toString(),
-                                            Modifier.align(Alignment.Center)
+                                            Modifier.align(Alignment.Center),
                                         )
                                     }
                                 }
-
                             }
                         }
                         Text(
                             text = rowNumber.toString(),
-                            modifier = Modifier.padding(start = 4.dp)
+                            modifier = Modifier.padding(start = 4.dp),
                         )
                     }
                 }
@@ -265,9 +268,9 @@ fun Hall(
     }
 }
 
-//@OptIn(ExperimentalMaterial3Api::class)
-//@Composable
-//fun KinoBar() {
+// @OptIn(ExperimentalMaterial3Api::class)
+// @Composable
+// fun KinoBar() {
 //    var selectedTab by remember {
 //        mutableIntStateOf(0)
 //    }
@@ -330,5 +333,4 @@ fun Hall(
 //            }
 //        }
 //    }
-//}
-
+// }

@@ -14,18 +14,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,16 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetbrains.kmpapp.presentation.ui.components.CustomTopAppBar
-
 import com.jetbrains.kmpapp.presentation.ui.components.ErrorState
 import com.jetbrains.kmpapp.presentation.ui.components.LoadingIndicator
 import com.jetbrains.kmpapp.presentation.ui.components.OrderItem
@@ -55,21 +49,19 @@ import kmp_app_template.composeapp.generated.resources.Res
 import kmp_app_template.composeapp.generated.resources.app_name
 import kmp_app_template.composeapp.generated.resources.mastercard_logo_outlined
 import kmp_app_template.composeapp.generated.resources.visa_logo_outlined
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-
 @Composable
 fun PaymentRoot(
-    viewModel: PaymentViewModel = koinViewModel()
+    viewModel: PaymentViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     PaymentScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
 
@@ -80,15 +72,14 @@ fun PaymentScreen(
     onAction: (PaymentAction) -> Unit,
 ) {
     Column {
-
         CustomTopAppBar(
             titleText = "Оплата",
-            backClick = { onAction(PaymentAction.UpdateAlertDialog) }
+            backClick = { onAction(PaymentAction.UpdateAlertDialog) },
         )
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(imageVector = Icons.Default.Face, contentDescription = null)
@@ -100,23 +91,23 @@ fun PaymentScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp)
+                        .padding(12.dp),
                 ) {
                     Column {
                         Text(
                             text = stringResource(Res.string.app_name),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
                             text = "${state.summaryPrice}P",
-                            style = MaterialTheme.typography.headlineLarge
+                            style = MaterialTheme.typography.headlineLarge,
                         )
                     }
                     ElevatedCard {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = null,
-                            modifier = Modifier.padding(16.dp)
+                            modifier = Modifier.padding(16.dp),
                         )
                     }
                 }
@@ -129,7 +120,7 @@ fun PaymentScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp)
+                        .padding(12.dp),
                 ) {
                     Text(text = "Картой", style = MaterialTheme.typography.headlineSmall)
                     OutlinedTextField(
@@ -144,17 +135,17 @@ fun PaymentScreen(
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Next
+                            imeAction = ImeAction.Next,
                         ),
                         visualTransformation = creditCardLambda,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (state.cardNumberError != null) {
                         Text(
                             text = state.cardNumberError.asString(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.align(Alignment.End)
+                            modifier = Modifier.align(Alignment.End),
                         )
                     }
 
@@ -169,7 +160,7 @@ fun PaymentScreen(
                                 isError = state.cardDateError != null,
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Decimal,
-                                    imeAction = ImeAction.Next
+                                    imeAction = ImeAction.Next,
                                 ),
                                 visualTransformation = creditCardDateLambda,
                                 label = {
@@ -181,7 +172,7 @@ fun PaymentScreen(
                                     text = state.cardDateError.asString(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.align(Alignment.End)
+                                    modifier = Modifier.align(Alignment.End),
                                 )
                             }
                         }
@@ -200,7 +191,7 @@ fun PaymentScreen(
                                 },
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.NumberPassword,
-                                    imeAction = ImeAction.Done
+                                    imeAction = ImeAction.Done,
                                 ),
                                 visualTransformation = PasswordVisualTransformation(),
                                 isError = state.cvcNumberError != null,
@@ -210,7 +201,7 @@ fun PaymentScreen(
                                     text = state.cvcNumberError.asString(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.align(Alignment.End)
+                                    modifier = Modifier.align(Alignment.End),
                                 )
                             }
                         }
@@ -224,19 +215,19 @@ fun PaymentScreen(
                     Row(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Image(
                             painter = painterResource(Res.drawable.mastercard_logo_outlined),
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(Color.Gray)
+                            colorFilter = ColorFilter.tint(Color.Gray),
                         )
                         Spacer(Modifier.width(4.dp))
                         Image(
                             painter = painterResource(Res.drawable.visa_logo_outlined),
                             contentDescription = null,
                             Modifier.size(35.dp),
-                            colorFilter = ColorFilter.tint(Color.Gray)
+                            colorFilter = ColorFilter.tint(Color.Gray),
                         )
                     }
                 }
@@ -267,7 +258,7 @@ fun PaymentScreen(
                 }, modifier = Modifier.fillMaxWidth(0.4f)) {
                     Text(text = "Да")
                 }
-            }
+            },
         )
     }
 
@@ -275,7 +266,7 @@ fun PaymentScreen(
         Dialog(
             onDismissRequest = {
                 onAction(PaymentAction.OpenOrderDialog)
-            }
+            },
         ) {
             when {
                 state.orderLoading -> {
@@ -287,11 +278,11 @@ fun PaymentScreen(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
-                            modifier = Modifier.padding(16.dp)
+                            modifier = Modifier.padding(16.dp),
                         ) {
                             Text(
                                 text = "Билет оформлен!",
-                                style = MaterialTheme.typography.headlineMedium
+                                style = MaterialTheme.typography.headlineMedium,
                             )
 
                             Spacer(Modifier.height(8.dp))
@@ -304,7 +295,7 @@ fun PaymentScreen(
                                 onClick = {
                                     onAction(PaymentAction.NavigateHome)
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(text = "На главную")
                             }
@@ -317,7 +308,7 @@ fun PaymentScreen(
                         onClick = {
                             onAction(PaymentAction.NavigateHome)
                         },
-                        errorText = "Произошла ошибка"
+                        errorText = "Произошла ошибка",
                     )
                 }
             }

@@ -13,7 +13,7 @@ import com.jetbrains.kmpapp.presentation.ui.util.ObserveAsEvents
 fun RegistrationNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     ObserveAsEvents(
-        flow = RegistrationNavigationChannel.navigationEventsChannelFlow
+        flow = RegistrationNavigationChannel.navigationEventsChannelFlow,
     ) { event ->
         when (event) {
             is RegistrationNavigationEvent.OnNavigateBack -> navController.navigateUp()
@@ -24,13 +24,12 @@ fun RegistrationNavigation(modifier: Modifier = Modifier) {
         }
     }
 
-
-    NavHost(navController = navController, startDestination = "login"){
-        composable("login"){
+    NavHost(navController = navController, startDestination = "login") {
+        composable("login") {
             LoginRoot()
         }
 
-        composable("registration"){
+        composable("registration") {
             RegistrationRoot()
         }
     }

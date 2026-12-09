@@ -41,128 +41,115 @@ import kotlinx.datetime.Month.NOVEMBER
 import kotlinx.datetime.Month.OCTOBER
 import kotlinx.datetime.Month.SEPTEMBER
 
+fun DataError.asUiText(): UiText = when (this) {
+    DataError.Network.NO_INTERNET -> UiText.StringResourceId(
+        Res.string.no_internet,
+    )
 
-fun DataError.asUiText(): UiText {
-    return when (this) {
+    DataError.Network.SERVER_ERROR -> UiText.StringResourceId(
+        Res.string.server_error,
+    )
 
-        DataError.Network.NO_INTERNET -> UiText.StringResourceId(
-            Res.string.no_internet
-        )
-
-        DataError.Network.SERVER_ERROR -> UiText.StringResourceId(
-            Res.string.server_error
-        )
-
-        DataError.Network.UNKNOWN -> UiText.StringResourceId(
-            Res.string.unknown_error
-        )
-
-    }
+    DataError.Network.UNKNOWN -> UiText.StringResourceId(
+        Res.string.unknown_error,
+    )
 }
 
-fun ValidationError.asUiText(): UiText {
-    return when (this) {
+fun ValidationError.asUiText(): UiText = when (this) {
+    ValidationError.Validation.NOT_VALID_EMAIL -> UiText.StringResourceId(
+        Res.string.not_valid_email,
+    )
 
-        ValidationError.Validation.NOT_VALID_EMAIL -> UiText.StringResourceId(
-            Res.string.not_valid_email
-        )
+    ValidationError.Validation.PASSWORD_DONT_MATCH -> UiText.StringResourceId(
+        Res.string.password_dont_match,
+    )
 
-        ValidationError.Validation.PASSWORD_DONT_MATCH -> UiText.StringResourceId(
-            Res.string.password_dont_match
-        )
+    ValidationError.Validation.UNKNOWN -> UiText.StringResourceId(
+        Res.string.unknown_error,
+    )
 
-        ValidationError.Validation.UNKNOWN -> UiText.StringResourceId(
-            Res.string.unknown_error
-        )
+    ValidationError.Validation.NO_DIGIT_OR_LETTERS -> UiText.StringResourceId(
+        Res.string.no_digit_or_letters,
+    )
 
-        ValidationError.Validation.NO_DIGIT_OR_LETTERS -> UiText.StringResourceId(
-            Res.string.no_digit_or_letters
-        )
+    ValidationError.Validation.EMPTY_TEXT -> UiText.StringResourceId(
+        Res.string.empty_text,
+    )
 
-        ValidationError.Validation.EMPTY_TEXT -> UiText.StringResourceId(
-            Res.string.empty_text
-        )
+    ValidationError.Validation.SHORT_PASSWORD -> UiText.StringResourceId(
+        Res.string.short_password,
+    )
 
-        ValidationError.Validation.SHORT_PASSWORD -> UiText.StringResourceId(
-            Res.string.short_password
-        )
+    ValidationError.Validation.NOT_VALID_LOGIN -> UiText.StringResourceId(
+        Res.string.not_valid_login,
+    )
 
-        ValidationError.Validation.NOT_VALID_LOGIN -> UiText.StringResourceId(
-            Res.string.not_valid_login
-        )
+    ValidationError.Validation.NOT_VALID_CARD -> UiText.StringResourceId(
+        Res.string.not_valid_card,
+    )
+    ValidationError.Validation.INVALID_LENGTH -> UiText.StringResourceId(
+        Res.string.INVALID_LENGTH,
+    )
 
-        ValidationError.Validation.NOT_VALID_CARD -> UiText.StringResourceId(
-            Res.string.not_valid_card
-        )
-        ValidationError.Validation.INVALID_LENGTH -> UiText.StringResourceId(
-            Res.string.INVALID_LENGTH
-        )
-
-        ValidationError.Validation.NOT_VALID_CARD_DATE -> UiText.StringResourceId(
-            Res.string.not_valid_card_date
-        )
-    }
+    ValidationError.Validation.NOT_VALID_CARD_DATE -> UiText.StringResourceId(
+        Res.string.not_valid_card_date,
+    )
 }
 
-fun Month.asUiText(): UiText {
-    return when (this) {
+fun Month.asUiText(): UiText = when (this) {
+    APRIL -> UiText.StringResourceId(
+        Res.string.april,
+    )
 
-        APRIL -> UiText.StringResourceId(
-            Res.string.april
-        )
+    AUGUST -> UiText.StringResourceId(
+        Res.string.august,
+    )
 
-        AUGUST -> UiText.StringResourceId(
-            Res.string.august
-        )
+    DECEMBER -> UiText.StringResourceId(
+        Res.string.december,
+    )
 
-        DECEMBER -> UiText.StringResourceId(
-            Res.string.december
-        )
+    FEBRUARY -> UiText.StringResourceId(
+        Res.string.february,
+    )
 
-        FEBRUARY -> UiText.StringResourceId(
-            Res.string.february
-        )
+    JANUARY -> UiText.StringResourceId(
+        Res.string.january,
+    )
 
-        JANUARY -> UiText.StringResourceId(
-            Res.string.january
-        )
+    JULY -> UiText.StringResourceId(
+        Res.string.july,
+    )
 
-        JULY -> UiText.StringResourceId(
-            Res.string.july
-        )
+    JUNE -> UiText.StringResourceId(
+        Res.string.june,
+    )
 
-        JUNE -> UiText.StringResourceId(
-            Res.string.june
-        )
+    MARCH -> UiText.StringResourceId(
+        Res.string.march,
+    )
 
-        MARCH -> UiText.StringResourceId(
-            Res.string.march
-        )
+    MAY -> UiText.StringResourceId(
+        Res.string.may,
+    )
 
-        MAY -> UiText.StringResourceId(
-            Res.string.may
-        )
+    NOVEMBER -> UiText.StringResourceId(
+        Res.string.november,
+    )
 
-        NOVEMBER -> UiText.StringResourceId(
-            Res.string.november
-        )
+    OCTOBER -> UiText.StringResourceId(
+        Res.string.october,
+    )
 
-        OCTOBER -> UiText.StringResourceId(
-            Res.string.october
-        )
-
-        SEPTEMBER -> UiText.StringResourceId(
-            Res.string.september
-        )
-    }
+    SEPTEMBER -> UiText.StringResourceId(
+        Res.string.september,
+    )
 }
 
-
-//fun Result.Error<*, DataError>.asErrorUiText(): UiText {
+// fun Result.Error<*, DataError>.asErrorUiText(): UiText {
 //    return error.asUiText()
-//}
+// }
 //
-//fun Result.Error<*, ValidationError>.asErrorValidationUiText(): UiText {
+// fun Result.Error<*, ValidationError>.asErrorValidationUiText(): UiText {
 //    return error.asUiText()
-//}
-
+// }

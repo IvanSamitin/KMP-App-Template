@@ -27,13 +27,8 @@ sealed interface Screen : NavKey {
     data object Order : Screen
 
     @Serializable
-    data class Maps(
-        val cinema: String,
-    ) : Screen
+    data class Maps(val cinema: String) : Screen
 
     @Serializable
     data object AboutCinema : Screen
-
-
 }
-

@@ -6,5 +6,5 @@ data class Order(
     val session: Session,
     val cinema: Cinema,
     val listSeat: List<Seat>,
-    val ticketNumber: String?
+    val ticketNumber: String?,
 )

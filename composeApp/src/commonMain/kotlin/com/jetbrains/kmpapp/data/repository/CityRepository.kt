@@ -4,15 +4,10 @@ import com.jetbrains.kmpapp.data.local.PreferencesDataSource
 import com.jetbrains.kmpapp.data.network.CinemaApi
 import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
-import com.jetbrains.kmpapp.domain.error_handling.onSuccess
 import com.jetbrains.kmpapp.domain.model.City
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 
-class CityRepository(
-    private val api: CinemaApi,
-    private val preferencesDataSource: PreferencesDataSource
-) {
+class CityRepository(private val api: CinemaApi, private val preferencesDataSource: PreferencesDataSource) {
     val mokkCity = listOf("Саратов", "Энгельс")
 
     suspend fun getCities(): Result<List<City>, DataError> {
@@ -47,6 +42,4 @@ class CityRepository(
     fun getCurrentCity(): Flow<String?> = preferencesDataSource.getCity()
 
     suspend fun saveCity(city: String) = preferencesDataSource.saveCity(city)
-
 }
-

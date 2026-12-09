@@ -14,7 +14,7 @@ import com.jetbrains.kmpapp.domain.model.Cinema
 
 @Composable
 actual fun GoogleMaps(
-    cinema: Cinema
+    cinema: Cinema,
 ) {
     val position = LatLng(cinema.latitude, cinema.longitude)
     val cameraPositionState = rememberCameraPositionState {
@@ -23,13 +23,13 @@ actual fun GoogleMaps(
 
     GoogleMap(
         modifier = Modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState
+        cameraPositionState = cameraPositionState,
     ) {
         Marker(
             state = rememberMarkerState(position = position),
             title = cinema.name,
             icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE),
-            snippet = cinema.address
+            snippet = cinema.address,
         )
     }
 }

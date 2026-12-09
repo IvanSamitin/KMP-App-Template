@@ -4,7 +4,6 @@ import com.jetbrains.kmpapp.domain.model.CalendarDate
 import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.Schedule
 
-
 data class ListFilmState(
 
     val listSchedule: List<Schedule> = emptyList(),
@@ -27,12 +26,15 @@ data class ListFilmState(
 
     val showCityPicker: Boolean = false,
 
-    val calendarLoading: Boolean = false
+    val calendarLoading: Boolean = false,
 
 )
 
 enum class TabType {
-    TODAY, TOMORROW, CALENDAR;
+    TODAY,
+    TOMORROW,
+    CALENDAR,
+    ;
 
     companion object {
         fun fromIndex(index: Int): TabType = when (index) {

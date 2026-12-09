@@ -34,13 +34,13 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun RegistrationRoot(
-    viewModel: RegistrationViewModel = koinViewModel()
+    viewModel: RegistrationViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     RegistrationScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
 
@@ -61,7 +61,7 @@ fun RegistrationScreen(
                 }) {
                     Icon(imageVector = Icons.Default.KeyboardArrowLeft, contentDescription = null)
                 }
-            }
+            },
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,11 +69,11 @@ fun RegistrationScreen(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp),
         ) {
             Text(
                 text = "Для регситрации введите логин, email и пароль",
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
             OutlinedTextField(
                 value = state.login,
@@ -87,7 +87,7 @@ fun RegistrationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
                 ),
             )
             if (state.loginError != null) {
@@ -95,7 +95,7 @@ fun RegistrationScreen(
                     text = state.loginError.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End),
                 )
             }
 
@@ -108,17 +108,17 @@ fun RegistrationScreen(
                     Text(text = "Email")
                 },
                 keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
                 ),
                 isError = state.emailError != null,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
             if (state.emailError != null) {
                 Text(
                     text = state.emailError.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End),
                 )
             }
 
@@ -134,16 +134,16 @@ fun RegistrationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
                 ),
-                visualTransformation = PasswordVisualTransformation()
+                visualTransformation = PasswordVisualTransformation(),
             )
             if (state.passwordError != null) {
                 Text(
                     text = state.passwordError.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End),
                 )
             }
 
@@ -159,16 +159,16 @@ fun RegistrationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
+                    imeAction = ImeAction.Done,
                 ),
-                visualTransformation = PasswordVisualTransformation()
+                visualTransformation = PasswordVisualTransformation(),
             )
             if (state.repeatedPasswordError != null) {
                 Text(
                     text = state.repeatedPasswordError.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End),
                 )
             }
 
@@ -178,7 +178,7 @@ fun RegistrationScreen(
                 onClick = {
                     onAction(RegistrationAction.Submit)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = "Зарегистрироваться")
             }
@@ -187,7 +187,7 @@ fun RegistrationScreen(
                 onClick = {
                     onAction(RegistrationAction.NavigateBack)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = "Уже зарегистрирован")
             }

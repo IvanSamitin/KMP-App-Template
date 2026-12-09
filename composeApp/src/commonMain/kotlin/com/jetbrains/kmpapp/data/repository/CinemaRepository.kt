@@ -8,11 +8,10 @@ import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.Cinema
 import kotlinx.coroutines.flow.first
 
-
 class CinemaRepository(
     private val api: CinemaApi,
     private val preferencesDataSource: PreferencesDataSource,
-    private val inMemoryCache: InMemoryCache
+    private val inMemoryCache: InMemoryCache,
 ) {
 //    suspend fun getCinemas(): Result<List<Cinema>, DataError> {
 //        val key = "cinema"
@@ -44,6 +43,5 @@ class CinemaRepository(
             api.getCinemas(it)
         }
         return listCinema ?: Result.Error(DataError.Network.SERVER_ERROR)
-
     }
 }

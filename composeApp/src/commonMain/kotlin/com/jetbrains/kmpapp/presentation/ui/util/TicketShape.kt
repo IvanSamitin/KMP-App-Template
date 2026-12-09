@@ -12,15 +12,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-class TicketShape(
-    val cornerRadius: Dp = 15.dp,
-    val notchRadius: Dp = 8.dp,
-    val perforationGap: Dp = 10.dp,
-) : Shape {
+class TicketShape(val cornerRadius: Dp = 15.dp, val notchRadius: Dp = 8.dp, val perforationGap: Dp = 10.dp) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
-        density: Density
+        density: Density,
     ): Outline {
         val firstRectHeight = (size.height) * 0.75f
         val cornerRadiusPx = with(density) { cornerRadius.toPx() }
@@ -36,28 +32,28 @@ class TicketShape(
                     right = size.width,
                     bottom = size.height,
                     radiusX = cornerRadiusPx,
-                    radiusY = cornerRadiusPx
-                )
+                    radiusY = cornerRadiusPx,
+                ),
             )
 
             arcTo(
                 rect = Rect(
                     center = Offset(x = 0f, y = firstRectHeight),
-                    radius = 80f
+                    radius = 80f,
                 ),
                 startAngleDegrees = -90f,
                 sweepAngleDegrees = 180f,
-                forceMoveTo = true
+                forceMoveTo = true,
             )
 
             arcTo(
                 rect = Rect(
                     center = Offset(x = size.width, y = firstRectHeight),
-                    radius = 80f
+                    radius = 80f,
                 ),
                 startAngleDegrees = 90f,
                 sweepAngleDegrees = 180f,
-                forceMoveTo = true
+                forceMoveTo = true,
             )
 
             var x = notchRadiusPx + 84f
@@ -65,12 +61,12 @@ class TicketShape(
                 arcTo(
                     rect = Rect(
                         center = Offset(x = x, y = firstRectHeight),
-                        radius = 10f
+                        radius = 10f,
 
                     ),
                     startAngleDegrees = 1f,
                     sweepAngleDegrees = 359f,
-                    forceMoveTo = true
+                    forceMoveTo = true,
                 )
 
                 x += gap

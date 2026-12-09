@@ -16,7 +16,8 @@ atomicfu = "0.29.0"
 navigation3 = "1.0.0-alpha03"
 core-splashscreen = "1.2.0"
 cupertino-adaptive = "0.1.0-alpha04"
-
+ktlintGradle = "14.2.0"
+ktlint = "1.6.0"
 mapsCompose = "6.12.1"
 playServicesMaps = "19.2.0"
 
@@ -59,3 +60,4 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-mu
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 cocoapods = { id = "org.jetbrains.kotlin.native.cocoapods", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

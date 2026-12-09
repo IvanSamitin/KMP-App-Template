@@ -13,5 +13,4 @@ fun MainViewController(nativeViewFactory: NativeViewFactory) = ComposeUIViewCont
     CompositionLocalProvider(LocalNativeViewFactory provides nativeViewFactory) {
         App()
     }
-
 }

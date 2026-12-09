@@ -2,17 +2,17 @@ package com.jetbrains.kmpapp.presentation.feature_payment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
-import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
-import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
 import com.jetbrains.kmpapp.data.repository.OrderRepository
-import com.jetbrains.kmpapp.domain.error_handling.onError
 import com.jetbrains.kmpapp.domain.error_handling.Result
+import com.jetbrains.kmpapp.domain.error_handling.onError
 import com.jetbrains.kmpapp.domain.error_handling.onSuccess
 import com.jetbrains.kmpapp.domain.model.Seat
 import com.jetbrains.kmpapp.domain.validator.ValidateCardDate
 import com.jetbrains.kmpapp.domain.validator.ValidateCardNumber
 import com.jetbrains.kmpapp.domain.validator.ValidateCvc
+import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
+import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
+import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -26,7 +26,7 @@ class PaymentViewModel(
     private val orderRepository: OrderRepository,
     private val validateCardNumber: ValidateCardNumber,
     private val validateCardDate: ValidateCardDate,
-    private val validateCvc: ValidateCvc
+    private val validateCvc: ValidateCvc,
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
@@ -42,7 +42,7 @@ class PaymentViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = PaymentState()
+            initialValue = PaymentState(),
         )
 
     private fun sendNavigationEvent(event: NavigationEvent) {
@@ -81,7 +81,6 @@ class PaymentViewModel(
         }
 
         viewModelScope.launch {
-
             orderRepository.payment(sessionId = sessionId, seatId = seats.map { it.id })
                 .onSuccess { order ->
                     _state.update {
@@ -89,7 +88,7 @@ class PaymentViewModel(
                             order = order,
                             isOrderDialogOpen = true,
                             orderLoading = false,
-                            orderError = false
+                            orderError = false,
                         )
                     }
                 }
@@ -98,7 +97,7 @@ class PaymentViewModel(
                         it.copy(
                             isOrderDialogOpen = true,
                             orderLoading = false,
-                            orderError = true
+                            orderError = true,
                         )
                     }
                 }

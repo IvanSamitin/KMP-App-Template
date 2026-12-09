@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,7 +18,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,25 +28,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-import com.jetbrains.kmpapp.presentation.ui.components.CustomTopAppBar
 import com.jetbrains.kmpapp.domain.model.Cinema
-import com.jetbrains.kmpapp.presentation.ui.components.GoogleMaps
+import com.jetbrains.kmpapp.presentation.ui.components.CustomTopAppBar
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AboutCinemaRoot(
-    viewModel: AboutCinemaViewModel = koinViewModel()
+    viewModel: AboutCinemaViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     AboutCinemaScreen(
         state = state,
         onNavigateBack = viewModel::navigateBack,
-        openMaps = viewModel::openMaps
+        openMaps = viewModel::openMaps,
     )
 }
 
@@ -57,13 +52,12 @@ fun AboutCinemaRoot(
 fun AboutCinemaScreen(
     state: AboutCinemaState,
     onNavigateBack: () -> Unit,
-    openMaps: (Cinema) -> Unit
+    openMaps: (Cinema) -> Unit,
 ) {
     Column {
         CustomTopAppBar(titleText = "О кинотеатре") {
             onNavigateBack()
         }
-
 
         Column {
             if (state.listCinema.size == 1) {
@@ -85,7 +79,7 @@ fun CinemaItemExpanded(modifier: Modifier = Modifier, cinema: Cinema, openMaps: 
         }
 
         val animateIcon by animateFloatAsState(
-            targetValue = if (isExpanded) 180f else 0f
+            targetValue = if (isExpanded) 180f else 0f,
         )
         Card(
             modifier = modifier
@@ -93,17 +87,16 @@ fun CinemaItemExpanded(modifier: Modifier = Modifier, cinema: Cinema, openMaps: 
                 .clip(CardDefaults.shape)
                 .clickable {
                     isExpanded = !isExpanded
-                }
+                },
 
         ) {
-
             Column {
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp)
+                        .padding(12.dp),
 
                 ) {
                     Column {
@@ -117,7 +110,7 @@ fun CinemaItemExpanded(modifier: Modifier = Modifier, cinema: Cinema, openMaps: 
                         }) {
                             Icon(
                                 imageVector = Icons.Outlined.LocationOn,
-                                contentDescription = null
+                                contentDescription = null,
                             )
                         }
                         Icon(
@@ -125,26 +118,23 @@ fun CinemaItemExpanded(modifier: Modifier = Modifier, cinema: Cinema, openMaps: 
                             contentDescription = null,
                             modifier = Modifier.graphicsLayer {
                                 rotationZ = animateIcon
-                            }
+                            },
                         )
                     }
-
                 }
                 AnimatedVisibility(
-                    visible = isExpanded
+                    visible = isExpanded,
                 ) {
                     HorizontalDivider(Modifier.fillMaxWidth())
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp)
+                            .padding(12.dp),
                     ) {
                         Text(text = cinema.city, style = MaterialTheme.typography.titleMedium)
                         Text(text = cinema.contactNumber)
                         Text(text = cinema.workingHours)
                     }
-
-
                 }
             }
         }
@@ -158,7 +148,7 @@ fun CinemaItem(modifier: Modifier = Modifier, cinema: Cinema) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(12.dp),
         ) {
             Text(text = cinema.name, style = MaterialTheme.typography.titleLarge)
             Text(text = "${cinema.city}, ${cinema.address}")
@@ -168,4 +158,3 @@ fun CinemaItem(modifier: Modifier = Modifier, cinema: Cinema) {
         }
     }
 }
-

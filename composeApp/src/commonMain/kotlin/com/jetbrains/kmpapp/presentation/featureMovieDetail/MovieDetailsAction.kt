@@ -5,5 +5,4 @@ sealed interface MovieDetailsAction {
     data object NavigateBack : MovieDetailsAction
 
     data object SheetUpdate : MovieDetailsAction
-
 }

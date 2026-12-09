@@ -8,7 +8,6 @@ sealed interface RegistrationNavigationEvent {
     data object OnNavigateBack : RegistrationNavigationEvent
 
     data object NavigateToRegistration : RegistrationNavigationEvent
-
 }
 
 object RegistrationNavigationChannel {

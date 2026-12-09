@@ -11,7 +11,7 @@ class ValidateEmail {
         }
         val emailRegex = Regex(
             pattern = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}\$",
-            option = RegexOption.IGNORE_CASE
+            option = RegexOption.IGNORE_CASE,
         )
         if (!emailRegex.matches(email)) {
             return Result.Error(ValidationError.Validation.NOT_VALID_EMAIL)

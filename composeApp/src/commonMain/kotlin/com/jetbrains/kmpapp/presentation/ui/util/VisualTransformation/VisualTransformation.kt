@@ -4,7 +4,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 
-
 val creditCardLambda = { it: AnnotatedString ->
     val trimmed = if (it.text.length >= 16) it.text.substring(0..15) else it.text
     var out = ""
@@ -12,7 +11,6 @@ val creditCardLambda = { it: AnnotatedString ->
         out += trimmed[i]
         if (i % 4 == 3 && i != 15) out += " "
     }
-
 
     val creditCardOffsetTranslator = object : OffsetMapping {
         override fun originalToTransformed(offset: Int): Int {
@@ -42,7 +40,6 @@ val creditCardDateLambda = { it: AnnotatedString ->
         out += trimmed[i]
         if (i == 1 && trimmed.length > 2) out += " / "
     }
-
 
     val offsetMapping = object : OffsetMapping {
         override fun originalToTransformed(offset: Int): Int {

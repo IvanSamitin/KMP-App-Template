@@ -11,6 +11,5 @@ class MuseumApp : Application() {
         initKoin {
             androidContext(this@MuseumApp)
         }
-
     }
 }

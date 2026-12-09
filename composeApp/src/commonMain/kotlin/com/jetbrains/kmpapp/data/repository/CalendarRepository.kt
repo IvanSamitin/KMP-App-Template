@@ -6,10 +6,7 @@ import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.CalendarDate
 
-
-class CalendarRepository(
-    private val api: CinemaApi
-) {
+class CalendarRepository(private val api: CinemaApi) {
 //    suspend fun getCalendar(): Result<List<CalendarDate>, DataError> {
 //
 //        return try {
@@ -21,7 +18,7 @@ class CalendarRepository(
 //    }
 
     suspend fun getCalendar(): Result<List<CalendarDate>, DataError> {
-         val calendarDto = api.getCalendar()
+        val calendarDto = api.getCalendar()
 
         return when (calendarDto) {
             is Result.Success -> {
@@ -33,5 +30,4 @@ class CalendarRepository(
             }
         }
     }
-
 }

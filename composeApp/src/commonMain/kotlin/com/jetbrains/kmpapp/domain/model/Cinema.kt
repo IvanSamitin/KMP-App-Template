@@ -13,5 +13,5 @@ data class Cinema(
     @SerialName("lat")
     val latitude: Double = 2.3,
     @SerialName("long")
-    val longitude: Double = 2.4
+    val longitude: Double = 2.4,
 )

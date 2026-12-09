@@ -34,13 +34,13 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginRoot(
-    viewModel: LoginViewModel = koinViewModel()
+    viewModel: LoginViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LoginScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
 
@@ -61,7 +61,7 @@ fun LoginScreen(
                 }) {
                     Icon(imageVector = Icons.Default.KeyboardArrowLeft, contentDescription = null)
                 }
-            }
+            },
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,7 +69,7 @@ fun LoginScreen(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp),
         ) {
             Text(text = "Для входа введите ваш логин и пароль", textAlign = TextAlign.Center)
             OutlinedTextField(
@@ -81,9 +81,9 @@ fun LoginScreen(
                     Text(text = "Логин")
                 },
                 keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.password,
@@ -95,10 +95,10 @@ fun LoginScreen(
                 },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
+                    imeAction = ImeAction.Done,
                 ),
                 visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(Modifier.height(16.dp))
@@ -107,7 +107,7 @@ fun LoginScreen(
                 onClick = {
                     onAction(LoginAction.Submit)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = "Войти")
             }
@@ -116,7 +116,7 @@ fun LoginScreen(
                 onClick = {
                     onAction(LoginAction.NavigateToRegistration)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = "Зарегистрироваться")
             }

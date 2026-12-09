@@ -1,11 +1,7 @@
 package com.jetbrains.kmpapp.di
 
-
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import com.jetbrains.kmpapp.data.local.InMemoryCache
 import com.jetbrains.kmpapp.data.local.PreferencesDataSource
-import com.jetbrains.kmpapp.data.local.createDataStore
 import com.jetbrains.kmpapp.data.network.CinemaApi
 import com.jetbrains.kmpapp.data.repository.CalendarRepository
 import com.jetbrains.kmpapp.data.repository.CinemaRepository
@@ -13,7 +9,6 @@ import com.jetbrains.kmpapp.data.repository.CityRepository
 import com.jetbrains.kmpapp.data.repository.OrderRepository
 import com.jetbrains.kmpapp.data.repository.ScheduleRepository
 import com.jetbrains.kmpapp.data.repository.UserRepository
-import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.domain.model.Seat
 import com.jetbrains.kmpapp.domain.validator.ValidateCardDate
 import com.jetbrains.kmpapp.domain.validator.ValidateCardNumber
@@ -34,7 +29,6 @@ import com.jetbrains.kmpapp.presentation.session_feature.SessionViewModel
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.logging.DEFAULT
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
@@ -49,7 +43,6 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
-
 
 expect val DataStoreModule: Module
 
@@ -77,10 +70,7 @@ val dataModule = module {
 
     singleOf(::InMemoryCache)
 
-
-
     singleOf(::PreferencesDataSource)
-
 
     singleOf(::ScheduleRepository)
 
@@ -133,9 +123,7 @@ val viewModelModule = module {
     viewModelOf(::MovieDetailsViewModel)
 
     viewModelOf(::AboutCinemaViewModel)
-
 }
-
 
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {

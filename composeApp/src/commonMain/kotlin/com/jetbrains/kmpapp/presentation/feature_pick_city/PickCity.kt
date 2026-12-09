@@ -15,16 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 
-
 @Composable
 fun PickCityRoot(
-    viewModel: PickCityViewModel = koinViewModel()
+    viewModel: PickCityViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     PickCityScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = viewModel::onAction,
     )
 }
 
@@ -37,16 +36,16 @@ fun PickCityScreen(
         CenterAlignedTopAppBar(
             title = {
                 Text(text = "Выберете город")
-            }
+            },
         )
         state.listCity.forEach {
             ListItem(
                 headlineContent = {
                     Text(text = it)
                 },
-                modifier = Modifier.clickable{
+                modifier = Modifier.clickable {
                     onAction(PickCityAction.CityClick(it))
-                }
+                },
             )
         }
     }

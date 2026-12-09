@@ -1,6 +1,5 @@
 package com.jetbrains.kmpapp.presentation.ui.util
 
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 

@@ -6,23 +6,15 @@ import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.Order
 
-
-import kotlinx.coroutines.delay
-
-
-class OrderRepository(
-    private val api: CinemaApi
-) {
-    suspend fun getUserOrders(): Result<List<Order>, DataError> {
-        return try {
-            Result.Success(listOrder)
-        } catch (e: Exception) {
-            Result.Error(DataError.Network.SERVER_ERROR)
-        }
+class OrderRepository(private val api: CinemaApi) {
+    suspend fun getUserOrders(): Result<List<Order>, DataError> = try {
+        Result.Success(listOrder)
+    } catch (e: Exception) {
+        Result.Error(DataError.Network.SERVER_ERROR)
     }
 
     suspend fun payment(sessionId: Int, seatId: List<Int>): Result<Order, DataError> = api.payment(
-        PaymentDto(sessionId, seatId)
+        PaymentDto(sessionId, seatId),
     )
 
 //    suspend fun payment(sessionId: Int, seatId: List<Int>): Result<Order, DataError> {
@@ -43,7 +35,7 @@ val listOrder = listOf(
         session = session1,
         cinema = cinema1,
         listSeat = mockSeatsList1.shuffled().take(4),
-        ticketNumber = "rfcdtvgybhjk"
+        ticketNumber = "rfcdtvgybhjk",
     ),
     Order(
         movie = movie2,
@@ -51,7 +43,7 @@ val listOrder = listOf(
         session = session2,
         cinema = cinema2,
         listSeat = mockSeatsList2.shuffled().take(4),
-        ticketNumber = "rfcdtvgybhjk"
+        ticketNumber = "rfcdtvgybhjk",
     ),
     Order(
         movie = movie3,
@@ -59,6 +51,6 @@ val listOrder = listOf(
         session = session3,
         cinema = cinema2,
         listSeat = mockSeatsList3.shuffled().take(4),
-        ticketNumber = null
-    )
+        ticketNumber = null,
+    ),
 )

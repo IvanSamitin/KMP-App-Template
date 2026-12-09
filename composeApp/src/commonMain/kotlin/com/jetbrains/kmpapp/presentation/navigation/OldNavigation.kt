@@ -9,21 +9,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import androidx.navigation.toRoute
 import com.jetbrains.kmpapp.data.repository.CityRepository
 import com.jetbrains.kmpapp.domain.model.Cinema
-import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.domain.model.Seat
 import com.jetbrains.kmpapp.presentation.featureMovieDetail.MovieDetailsRoot
 import com.jetbrains.kmpapp.presentation.featureMovieDetail.MovieDetailsViewModel
@@ -56,7 +51,6 @@ import kotlinx.serialization.json.Json
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun RootNavHost(
@@ -65,7 +59,7 @@ fun RootNavHost(
 ) {
     val navController = rememberNavController()
     ObserveAsEvents(
-        flow = NavigationChannel.navigationEventsChannelFlow
+        flow = NavigationChannel.navigationEventsChannelFlow,
     ) { event ->
         when (event) {
             is NavigationEvent.OnNavigateBack -> navController.navigateUp()
@@ -77,10 +71,9 @@ fun RootNavHost(
             is NavigationEvent.OnMovieDetailsClick -> {
                 navController.navigate(
                     MovieDetails(
-                        Json.encodeToString(event.movie)
-                    )
+                        Json.encodeToString(event.movie),
+                    ),
                 )
-
             }
 
             is NavigationEvent.NavigateToRegistration -> {
@@ -97,8 +90,8 @@ fun RootNavHost(
                 navController.navigate(
                     Payment(
                         sessionId = event.sessionId,
-                        seats = Json.encodeToString(event.seats)
-                    )
+                        seats = Json.encodeToString(event.seats),
+                    ),
                 )
             }
 
@@ -113,9 +106,8 @@ fun RootNavHost(
             is NavigationEvent.ToMaps -> navController.navigate(
                 Maps(
                     Json.encodeToString(event.cinema),
-                )
+                ),
             )
-
         }
     }
 
@@ -129,10 +121,10 @@ fun RootNavHost(
                 navController = navController,
                 startDestination = destination,
 
-                ) {
+            ) {
                 composable<ListFilm> {
                     ListFilmRoot(
-                        animatedVisibilityScope = this
+                        animatedVisibilityScope = this,
                     )
                 }
 
@@ -140,15 +132,15 @@ fun RootNavHost(
                     enterTransition = {
                         fadeIn(tween(400)) + slideInVertically(
                             initialOffsetY = { it },
-                            animationSpec = tween(400, easing = LinearOutSlowInEasing)
+                            animationSpec = tween(400, easing = LinearOutSlowInEasing),
                         )
                     },
                     popExitTransition = {
                         fadeOut(tween(400)) + slideOutVertically(
                             targetOffsetY = { it },
-                            animationSpec = tween(400, easing = LinearOutSlowInEasing)
+                            animationSpec = tween(400, easing = LinearOutSlowInEasing),
                         )
-                    }
+                    },
                 ) {
                     AboutCinemaRoot()
                 }
@@ -164,7 +156,6 @@ fun RootNavHost(
                 composable<PickCityScreen> {
                     PickCityRoot()
                 }
-
 
                 composable<Order> {
                     OrdersRoot()
@@ -190,7 +181,7 @@ fun RootNavHost(
                         parametersOf(args)
                     })
                     SessionRoot(
-                        viewModel = viewModel
+                        viewModel = viewModel,
                     )
                 }
 
@@ -203,7 +194,7 @@ fun RootNavHost(
                     val viewModel = koinViewModel<MovieDetailsViewModel>()
                     MovieDetailsRoot(
                         animatedVisibilityScope = this,
-                        viewModel = viewModel
+                        viewModel = viewModel,
                     )
                 }
             }
