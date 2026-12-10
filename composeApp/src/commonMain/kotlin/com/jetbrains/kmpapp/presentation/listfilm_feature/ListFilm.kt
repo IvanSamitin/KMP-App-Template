@@ -488,7 +488,7 @@ fun BottomMenu(
 
                     state.listCities.forEach {
                         BottomMenuItem(text = it.name, enabled = true) {
-                            onAction(ListFilmAction.ChangeCity(it.name))
+                            onAction(ListFilmAction.ChangeCity(it))
                         }
                     }
                 }

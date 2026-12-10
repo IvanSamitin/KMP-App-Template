@@ -4,21 +4,33 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.jetbrains.kmpapp.domain.model.City
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
-    suspend fun saveCity(name: String) {
+    suspend fun saveCity(city: City) {
         dataStore.edit { preferences ->
-            preferences[CITY_KEY] = name
+            preferences[CITY_ID_KEY] = city.id
+            preferences[CITY_NAME_KEY] = city.name
         }
     }
 
-    fun getCity(): Flow<String?> {
-        val preferences = dataStore.data
-        return preferences.map { it[CITY_KEY] }
+    fun getCity(): Flow<City?> = dataStore.data.map { preferences ->
+        val id = preferences[CITY_ID_KEY]
+        val name = preferences[CITY_NAME_KEY]
+        if (id != null && name != null) {
+            City(id = id, name = name)
+        } else {
+            null
+        }
+    }
+
+    fun getCityId(): Flow<Int?> = dataStore.data.map { preferences ->
+        preferences[CITY_ID_KEY]
     }
 
     suspend fun saveCities(name: Set<String>) {
@@ -44,10 +56,9 @@ class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
     }
 
     companion object Companion {
-        private val CITY_KEY = stringPreferencesKey("city")
-
+        private val CITY_ID_KEY = intPreferencesKey("city_id")
+        private val CITY_NAME_KEY = stringPreferencesKey("city_name")
         private val CITIES_KEY = stringSetPreferencesKey("cities")
-
         private val IS_LOGIN_KEY = booleanPreferencesKey("is_login")
     }
 }
