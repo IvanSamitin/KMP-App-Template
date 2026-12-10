@@ -23,7 +23,6 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -43,6 +42,7 @@ class ListFilmViewModel(
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
+    private var currentCityId: Int = 1
 
     val currentMoment: Instant = Clock.System.now()
     val localZone = TimeZone.currentSystemDefault()
@@ -51,13 +51,10 @@ class ListFilmViewModel(
     private val _state = MutableStateFlow(ListFilmState())
     val state = _state
         .onStart {
-
             if (!hasLoadedInitialData) {
-                loadCalendar()
                 loadCity()
                 loadIsLogin()
                 loadCities()
-                loadMovie(zonedDateTime)
                 hasLoadedInitialData = true
             }
         }
@@ -71,10 +68,12 @@ class ListFilmViewModel(
         viewModelScope.launch {
             cityRepository.getCurrentCity().collect { city ->
                 city?.let {
-                    _state.update { it.copy(city = city) }
+                    currentCityId = it.id
+                    _state.update { state -> state.copy(city = it.name) }
+                    loadMovie(zonedDateTime, it.id)
+                    loadCalendar(it.id)
                 }
             }
-//            _state.update { it.copy(city = "1") }
         }
 
     private fun loadIsLogin() =
@@ -94,22 +93,10 @@ class ListFilmViewModel(
                 }
         }
 
-    private fun getCityId(city: String): Int {
-        state.value.listCities.forEach {
-            println(it)
-            println(city)
-            if (city == it.name) {
-                println("прошло")
-                return it.id
-            }
-        }
-        return 1
-    }
-
-    private fun loadMovie(date: LocalDate) {
+    private fun loadMovie(date: LocalDate, cityId: Int = currentCityId) {
         viewModelScope.launch(Dispatchers.IO) {
             delay(100)
-            scheduleRepository.getMovie(date, getCityId(state.value.city))
+            scheduleRepository.getMovie(date, cityId)
                 .onSuccess { list ->
                     _state.update { it.copy(listSchedule = list, isLoading = false) }
                 }
@@ -118,14 +105,16 @@ class ListFilmViewModel(
         }
     }
 
-    private suspend fun loadCalendar() {
-        calendarRepository.getCalendar()
-            .onSuccess { list ->
-                _state.update { it.copy(listCalendarDate = list, calendarLoading = false) }
-            }
-            .onError { error ->
-                _state.update { it.copy(calendarLoading = true) }
-            }
+    private fun loadCalendar(cityId: Int = currentCityId) {
+        viewModelScope.launch {
+            calendarRepository.getCalendar(cityId)
+                .onSuccess { list ->
+                    _state.update { it.copy(listCalendarDate = list, calendarLoading = false) }
+                }
+                .onError { error ->
+                    _state.update { it.copy(calendarLoading = true) }
+                }
+        }
     }
 
     private fun sendNavigationEvent(event: NavigationEvent) {
@@ -166,8 +155,7 @@ class ListFilmViewModel(
                             isCalendarOpen = false,
                         )
                     }
-//                    loadMovie(action.data)
-                    loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY))
+                    loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY), currentCityId)
                 }
             }
 
@@ -175,12 +163,12 @@ class ListFilmViewModel(
                 when (action.tabType) {
                     TabType.TODAY -> {
                         selectTab(action.tabType)
-                        loadMovie(zonedDateTime)
+                        loadMovie(zonedDateTime, currentCityId)
                     }
 
                     TabType.TOMORROW -> {
                         selectTab(action.tabType)
-                        loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY))
+                        loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY), currentCityId)
                     }
 
                     TabType.CALENDAR -> {
@@ -217,8 +205,11 @@ class ListFilmViewModel(
 
             is ListFilmAction.ChangeCity -> {
                 viewModelScope.launch {
+                    currentCityId = action.city.id
                     cityRepository.saveCity(action.city)
-                    _state.update { it.copy(showCityPicker = false) }
+                    _state.update { it.copy(city = action.city.name, showCityPicker = false) }
+                    loadMovie(zonedDateTime, action.city.id)
+                    loadCalendar(action.city.id)
                 }
             }
 

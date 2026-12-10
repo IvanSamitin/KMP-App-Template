@@ -35,16 +35,16 @@ fun PickCityScreen(
     Column(modifier = Modifier.fillMaxHeight()) {
         CenterAlignedTopAppBar(
             title = {
-                Text(text = "Выберете город")
+                Text(text = "Выберите город")
             },
         )
-        state.listCity.forEach {
+        state.listCity.forEach { city ->
             ListItem(
                 headlineContent = {
-                    Text(text = it)
+                    Text(text = city.name)
                 },
                 modifier = Modifier.clickable {
-                    onAction(PickCityAction.CityClick(it))
+                    onAction(PickCityAction.CityClick(city))
                 },
             )
         }

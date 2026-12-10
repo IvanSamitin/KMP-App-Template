@@ -29,7 +29,34 @@ kotlin {
         }
     }
 
+    val baseUrl = providers.gradleProperty("BASE_URL")
+        .orElse(providers.environmentVariable("BASE_URL"))
+        .orElse("http://192.168.1.141:8000/api")
+
+    val generateAppConfig by tasks.registering {
+        val outputDir = layout.buildDirectory.dir("generated/source/appConfig/commonMain/com/jetbrains/kmpapp")
+        outputs.dir(outputDir)
+        val url = baseUrl.get()
+        inputs.property("baseUrl", url)
+        doLast {
+            val configFile = outputDir.get().file("AppConfig.kt").asFile
+            configFile.parentFile.mkdirs()
+            configFile.writeText(
+                """
+                package com.jetbrains.kmpapp
+
+                object AppConfig {
+                    const val BASE_URL: String = "$url"
+                }
+                """.trimIndent()
+            )
+        }
+    }
+
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppConfig.map { it.outputs.files })
+        }
         androidMain.dependencies {
             implementation(libs.androidx.compose.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
@@ -75,6 +102,11 @@ kotlin {
             implementation(libs.atomicfu)
 
             implementation(libs.cupertino.adaptive)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

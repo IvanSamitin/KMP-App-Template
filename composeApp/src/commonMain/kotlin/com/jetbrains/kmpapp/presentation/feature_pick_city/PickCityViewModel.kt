@@ -31,7 +31,7 @@ class PickCityViewModel(private val cityRepository: CityRepository) : ViewModel(
         viewModelScope.launch {
             cityRepository.getCities()
                 .onSuccess { cities ->
-                    _state.update { it.copy(listCity = cities.map { it.name }) }
+                    _state.update { it.copy(listCity = cities) }
                 }
                 .onError {
                 }
