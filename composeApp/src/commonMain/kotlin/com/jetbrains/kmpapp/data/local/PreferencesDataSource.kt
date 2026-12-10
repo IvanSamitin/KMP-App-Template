@@ -19,22 +19,18 @@ class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    fun getCity(): Flow<City?> {
-        return dataStore.data.map { preferences ->
-            val id = preferences[CITY_ID_KEY]
-            val name = preferences[CITY_NAME_KEY]
-            if (id != null && name != null) {
-                City(id = id, name = name)
-            } else {
-                null
-            }
+    fun getCity(): Flow<City?> = dataStore.data.map { preferences ->
+        val id = preferences[CITY_ID_KEY]
+        val name = preferences[CITY_NAME_KEY]
+        if (id != null && name != null) {
+            City(id = id, name = name)
+        } else {
+            null
         }
     }
 
-    fun getCityId(): Flow<Int?> {
-        return dataStore.data.map { preferences ->
-            preferences[CITY_ID_KEY]
-        }
+    fun getCityId(): Flow<Int?> = dataStore.data.map { preferences ->
+        preferences[CITY_ID_KEY]
     }
 
     suspend fun saveCities(name: Set<String>) {

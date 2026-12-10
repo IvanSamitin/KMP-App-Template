@@ -48,7 +48,7 @@ kotlin {
                 object AppConfig {
                     const val BASE_URL: String = "$url"
                 }
-                """.trimIndent()
+                """.trimIndent(),
             )
         }
     }
