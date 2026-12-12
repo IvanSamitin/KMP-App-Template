@@ -1,6 +1,7 @@
 package com.jetbrains.kmpapp.presentation.listfilm_feature
 
 import com.jetbrains.kmpapp.domain.model.CalendarDate
+import com.jetbrains.kmpapp.domain.model.Cinema
 import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.Schedule
 
@@ -9,6 +10,10 @@ data class ListFilmState(
     val listSchedule: List<Schedule> = emptyList(),
 
     val listCities: List<City> = emptyList(),
+
+    val listCinema: List<Cinema> = emptyList(),
+
+    val selectedCinemaId: Int? = null,
 
     val selectedButton: TabType = TabType.TODAY,
 
@@ -25,6 +30,8 @@ data class ListFilmState(
     val city: String = "",
 
     val showCityPicker: Boolean = false,
+
+    val showCinemaPicker: Boolean = false,
 
     val calendarLoading: Boolean = false,
 

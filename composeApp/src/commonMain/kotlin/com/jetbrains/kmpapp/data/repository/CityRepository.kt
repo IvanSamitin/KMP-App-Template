@@ -10,8 +10,6 @@ import kotlinx.coroutines.flow.Flow
 class CityRepository(private val api: CinemaApi, private val preferencesDataSource: PreferencesDataSource) {
     suspend fun getCities(): Result<List<City>, DataError> = api.getCity()
 
-    suspend fun getCity(cityId: Int): Result<City, DataError> = api.getCities(cityId)
-
     fun getCurrentCity(): Flow<City?> = preferencesDataSource.getCity()
 
     fun getCurrentCityId(): Flow<Int?> = preferencesDataSource.getCityId()

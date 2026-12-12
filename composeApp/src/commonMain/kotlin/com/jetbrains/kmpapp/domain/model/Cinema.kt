@@ -5,13 +5,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Cinema(
-    val name: String = "Кинцо под пивцо",
-    val address: String = "",
-    val city: String = "Добавь!!!",
-    val contactNumber: String = "8(928)228-14-88",
-    val workingHours: String = "C 8:00 до 23:00",
+    val id: Int,
+    val name: String,
+    val address: String,
+    val workingHours: String,
+    val contactNumber: String,
+    val cityId: Int,
+    val city: String,
     @SerialName("latitude")
-    val latitude: Double = 2.3,
+    val latitude: Double,
     @SerialName("longitude")
-    val longitude: Double = 2.4,
+    val longitude: Double,
 )
