@@ -22,8 +22,11 @@ class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
     fun getCity(): Flow<City?> = dataStore.data.map { preferences ->
         val id = preferences[CITY_ID_KEY]
         val name = preferences[CITY_NAME_KEY]
+        val legacyName = preferences[LEGACY_CITY_KEY]
         if (id != null && name != null) {
             City(id = id, name = name)
+        } else if (!legacyName.isNullOrBlank()) {
+            City(id = -1, name = legacyName)
         } else {
             null
         }
@@ -58,6 +61,7 @@ class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
     companion object Companion {
         private val CITY_ID_KEY = intPreferencesKey("city_id")
         private val CITY_NAME_KEY = stringPreferencesKey("city_name")
+        private val LEGACY_CITY_KEY = stringPreferencesKey("city")
         private val CITIES_KEY = stringSetPreferencesKey("cities")
         private val IS_LOGIN_KEY = booleanPreferencesKey("is_login")
     }

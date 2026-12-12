@@ -1,5 +1,7 @@
 package com.jetbrains.kmpapp
 
+import com.jetbrains.kmpapp.data.dto.CalendarDto
+import com.jetbrains.kmpapp.data.dto.getCalendarDate
 import com.jetbrains.kmpapp.data.network.CinemaApi
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.City
@@ -44,7 +46,7 @@ class CityRepositoryTest {
             }
         """.trimIndent()
 
-        val mockEngine = MockEngine { request ->
+        val mockEngine = MockEngine { _ ->
             respond(
                 content = jsonResponse,
                 status = HttpStatusCode.OK,
@@ -73,6 +75,64 @@ class CityRepositoryTest {
         assertEquals("Москва", cities[0].name)
         assertEquals(2, cities[1].id)
         assertEquals("Санкт-Петербург", cities[1].name)
+    }
+
+    @Test
+    fun testCalendarDtoParsesDateWithoutTime() {
+        val dto = CalendarDto(isSelected = true, date = "2026-12-11")
+        val calendarDate = dto.getCalendarDate()
+
+        assertEquals(11, calendarDate.date)
+        assertEquals(12, calendarDate.month)
+        assertEquals(2026, calendarDate.year)
+        assertTrue(calendarDate.isSelected)
+    }
+
+    @Test
+    fun testGetCinemasParsesLatitudeAndLongitude() = runTest {
+        val jsonResponse = """
+            {
+                "data": [
+                    {
+                        "name": "Кинчик",
+                        "address": "ул. Ленина",
+                        "city": "Москва",
+                        "contactNumber": "123",
+                        "workingHours": "10-22",
+                        "latitude": 55.75,
+                        "longitude": 37.61
+                    }
+                ]
+            }
+        """.trimIndent()
+
+        val mockEngine = MockEngine { _ ->
+            respond(
+                content = jsonResponse,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+
+        val client = HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                        prettyPrint = true
+                    },
+                )
+            }
+        }
+
+        val api = CinemaApi(client)
+        val result = api.getCinemas(1)
+
+        assertTrue(result is Result.Success)
+        val cinemas = result.data
+        assertEquals(1, cinemas.size)
+        assertEquals(55.75, cinemas[0].latitude, 0.001)
+        assertEquals(37.61, cinemas[0].longitude, 0.001)
     }
 
     @Test

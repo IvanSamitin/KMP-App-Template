@@ -29,8 +29,8 @@ kotlin {
         }
     }
 
-    val baseUrl = providers.gradleProperty("BASE_URL")
-        .orElse(providers.environmentVariable("BASE_URL"))
+    val baseUrl = providers.environmentVariable("BASE_URL")
+        .orElse(providers.gradleProperty("BASE_URL"))
         .orElse("http://192.168.1.141:8000/api")
 
     val generateAppConfig by tasks.registering {

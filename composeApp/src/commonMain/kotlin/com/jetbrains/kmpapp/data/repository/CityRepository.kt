@@ -17,4 +17,15 @@ class CityRepository(private val api: CinemaApi, private val preferencesDataSour
     fun getCurrentCityId(): Flow<Int?> = preferencesDataSource.getCityId()
 
     suspend fun saveCity(city: City) = preferencesDataSource.saveCity(city)
+
+    suspend fun tryMigrateLegacyCity(cities: List<City>, legacyCityName: String): City? {
+        val matches = cities.filter { it.name.equals(legacyCityName, ignoreCase = true) }
+        return if (matches.size == 1) {
+            val matchedCity = matches.first()
+            saveCity(matchedCity)
+            matchedCity
+        } else {
+            null
+        }
+    }
 }
