@@ -87,9 +87,17 @@ class ListFilmViewModel(
                     if (targetCity.id != -1) {
                         val cityChanged = targetCity.id != currentCityId
                         currentCityId = targetCity.id
-                        _state.update { state ->
-                            val updated = state.copy(city = targetCity.name)
-                            if (cityChanged) updated.copy(selectedCinemaId = null) else updated
+                        if (cityChanged) {
+                            val restoredCinemaId = cinemaRepository.getSelectedCinemaId().first()
+                            _state.update { state ->
+                                state.copy(
+                                    city = targetCity.name,
+                                    listCinema = emptyList(),
+                                    selectedCinemaId = restoredCinemaId,
+                                )
+                            }
+                        } else {
+                            _state.update { state -> state.copy(city = targetCity.name) }
                         }
                         loadMovie(selectedDate, targetCity.id)
                         loadCalendar(targetCity.id)
@@ -161,7 +169,12 @@ class ListFilmViewModel(
             cinemaRepository.getCinemas(cityId)
                 .onSuccess { list ->
                     if (cityId == currentCityId) {
-                        _state.update { it.copy(listCinema = list) }
+                        val currentSelection = _state.value.selectedCinemaId
+                        val validSelection = currentSelection?.takeIf { id -> list.any { it.id == id } }
+                        _state.update { it.copy(listCinema = list, selectedCinemaId = validSelection) }
+                        if (currentSelection != null && validSelection == null) {
+                            cinemaRepository.saveSelectedCinemaId(null)
+                        }
                     }
                 }
                 .onError { error ->
@@ -262,7 +275,9 @@ class ListFilmViewModel(
             is ListFilmAction.ChangeCity -> {
                 viewModelScope.launch {
                     _state.update { it.copy(city = action.city.name, showCityPicker = false) }
-                    cityRepository.saveCity(action.city)
+                    if (action.city.id != currentCityId) {
+                        cityRepository.saveCity(action.city)
+                    }
                 }
             }
 
@@ -271,11 +286,19 @@ class ListFilmViewModel(
             }
 
             is ListFilmAction.ChangeCinema -> {
-                _state.update {
-                    it.copy(
-                        selectedCinemaId = action.cinema.id,
-                        showCinemaPicker = false,
-                    )
+                val cinema = action.cinema
+                val belongsToCurrentCity = cinema.cityId == currentCityId &&
+                    _state.value.listCinema.any { it.id == cinema.id }
+                if (belongsToCurrentCity) {
+                    _state.update {
+                        it.copy(
+                            selectedCinemaId = cinema.id,
+                            showCinemaPicker = false,
+                        )
+                    }
+                    viewModelScope.launch {
+                        cinemaRepository.saveSelectedCinemaId(cinema.id)
+                    }
                 }
             }
 

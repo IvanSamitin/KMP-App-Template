@@ -17,6 +17,7 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
             preferences[CITY_ID_KEY] = city.id
             preferences[CITY_NAME_KEY] = city.name
             preferences.remove(LEGACY_CITY_KEY)
+            preferences.remove(SELECTED_CINEMA_ID_KEY)
         }
     }
 
@@ -25,6 +26,7 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
             preferences.remove(LEGACY_CITY_KEY)
             preferences.remove(CITY_ID_KEY)
             preferences.remove(CITY_NAME_KEY)
+            preferences.remove(SELECTED_CINEMA_ID_KEY)
         }
     }
 
@@ -43,6 +45,20 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
 
     open fun getCityId(): Flow<Int?> = dataStore.data.map { preferences ->
         preferences[CITY_ID_KEY]
+    }
+
+    open suspend fun saveSelectedCinemaId(cinemaId: Int?) {
+        dataStore.edit { preferences ->
+            if (cinemaId != null) {
+                preferences[SELECTED_CINEMA_ID_KEY] = cinemaId
+            } else {
+                preferences.remove(SELECTED_CINEMA_ID_KEY)
+            }
+        }
+    }
+
+    open fun getSelectedCinemaId(): Flow<Int?> = dataStore.data.map { preferences ->
+        preferences[SELECTED_CINEMA_ID_KEY]
     }
 
     open suspend fun saveCities(name: Set<String>) {
@@ -69,6 +85,7 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
 
     companion object Companion {
         private val CITY_ID_KEY = intPreferencesKey("city_id")
+        private val SELECTED_CINEMA_ID_KEY = intPreferencesKey("selected_cinema_id")
         private val CITY_NAME_KEY = stringPreferencesKey("city_name")
         private val LEGACY_CITY_KEY = stringPreferencesKey("city")
         private val CITIES_KEY = stringSetPreferencesKey("cities")
