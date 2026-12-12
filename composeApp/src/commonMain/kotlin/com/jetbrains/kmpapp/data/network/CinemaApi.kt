@@ -1,14 +1,15 @@
 package com.jetbrains.kmpapp.data.network
 
+import com.jetbrains.kmpapp.AppConfig
 import com.jetbrains.kmpapp.data.dto.CalendarDto
 import com.jetbrains.kmpapp.data.dto.PaymentDto
 import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.Cinema
 import com.jetbrains.kmpapp.domain.model.City
+import com.jetbrains.kmpapp.domain.model.DataResponse
 import com.jetbrains.kmpapp.domain.model.Order
 import com.jetbrains.kmpapp.domain.model.Schedule
-import com.jetbrains.kmpapp.domain.model.ScheduleResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -21,43 +22,40 @@ import io.ktor.http.contentType
 class CinemaApi(private val client: HttpClient) {
 
     suspend fun getCity(): Result<List<City>, DataError> = safeCall {
-        client.get("$BASE_URL/city").body<List<City>>()
+        client.get("${AppConfig.BASE_URL}/city").body<DataResponse<List<City>>>().data
     }
 
     suspend fun getSchedule(cityId: Int, date: String): Result<List<Schedule>, DataError> = safeCall {
-        val test = client.get("$BASE_URL/schedule") {
+        client.get("${AppConfig.BASE_URL}/schedule") {
             parameter("city", cityId)
-            parameter("date", "2023-01-01")
-        }
-        println(test)
-
-        val response = test.body<ScheduleResponse>()
-
-        response.data
+            parameter("date", date)
+        }.body<DataResponse<List<Schedule>>>().data
     }
 
-    suspend fun getCalendar(): Result<List<CalendarDto>, DataError> = safeCall {
-        client.get("$BASE_URL/calendar").body<List<CalendarDto>>()
+    suspend fun getCalendar(cityId: Int): Result<List<CalendarDto>, DataError> = safeCall {
+        client.get("${AppConfig.BASE_URL}/calendar") {
+            parameter("city", cityId)
+        }.body<DataResponse<List<CalendarDto>>>().data
     }
 
     suspend fun getOrder(): Result<List<Order>, DataError> = safeCall {
-        client.get("$BASE_URL/order").body<List<Order>>()
+        client.get("${AppConfig.BASE_URL}/order").body<DataResponse<List<Order>>>().data
     }
 
-    suspend fun getCinemas(city: String): Result<List<Cinema>, DataError> = safeCall {
-        client.get("$BASE_URL/cinema") {
-            parameter("city", city)
-        }.body<List<Cinema>>()
+    suspend fun getCinemas(cityId: Int): Result<List<Cinema>, DataError> = safeCall {
+        client.get("${AppConfig.BASE_URL}/cinema") {
+            parameter("city", cityId)
+        }.body<DataResponse<List<Cinema>>>().data
     }
 
     suspend fun getCities(cityId: Int): Result<City, DataError> = safeCall {
-        client.get("$BASE_URL/cinema") {
+        client.get("${AppConfig.BASE_URL}/cinema") {
             parameter("city", cityId)
         }.body<City>()
     }
 
     suspend fun payment(paymentDto: PaymentDto): Result<Order, DataError> = safeCall {
-        client.post("$BASE_URL/order") {
+        client.post("${AppConfig.BASE_URL}/order") {
             contentType(ContentType.Application.Json)
             setBody(paymentDto)
         }.body<Order>()
@@ -67,9 +65,5 @@ class CinemaApi(private val client: HttpClient) {
         Result.Success(apiCall())
     } catch (e: Exception) {
         Result.Error(DataError.Network.NO_INTERNET)
-    }
-
-    companion object Companion {
-        private const val BASE_URL = "http://192.168.1.141:8000/api"
     }
 }

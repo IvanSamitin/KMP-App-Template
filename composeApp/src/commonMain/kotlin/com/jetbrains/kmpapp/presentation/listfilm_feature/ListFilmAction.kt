@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.presentation.listfilm_feature
 
+import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import kotlinx.datetime.LocalDate
@@ -19,7 +20,7 @@ sealed interface ListFilmAction {
 
     data object CloseAllBottomShield : ListFilmAction
 
-    data class ChangeCity(val city: String) : ListFilmAction
+    data class ChangeCity(val city: City) : ListFilmAction
 
     data object UpdateCityPicker : ListFilmAction
 

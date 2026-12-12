@@ -10,8 +10,8 @@ data class Cinema(
     val city: String = "Добавь!!!",
     val contactNumber: String = "8(928)228-14-88",
     val workingHours: String = "C 8:00 до 23:00",
-    @SerialName("lat")
+    @SerialName("latitude")
     val latitude: Double = 2.3,
-    @SerialName("long")
+    @SerialName("longitude")
     val longitude: Double = 2.4,
 )
