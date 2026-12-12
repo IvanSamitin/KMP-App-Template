@@ -2,7 +2,9 @@ package com.jetbrains.kmpapp
 
 import com.jetbrains.kmpapp.data.dto.CalendarDto
 import com.jetbrains.kmpapp.data.dto.getCalendarDate
+import com.jetbrains.kmpapp.data.local.PreferencesDataSource
 import com.jetbrains.kmpapp.data.network.CinemaApi
+import com.jetbrains.kmpapp.data.repository.CityRepository
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.City
 import io.ktor.client.HttpClient
@@ -15,7 +17,10 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 
@@ -145,4 +150,103 @@ class CityRepositoryTest {
         assertEquals(2, city2.id)
         assertEquals("Санкт-Петербург", city2.name)
     }
+
+    @Test
+    fun testLegacyCityMigrationWithSingleMatchAndDelayedCatalog() = runTest {
+        val mockEngine = MockEngine { _ ->
+            respond(
+                content = """{"data": []}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+
+        val client = HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                    },
+                )
+            }
+        }
+
+        val catalog = listOf(
+            City(id = 1, name = "Москва"),
+            City(id = 2, name = "Санкт-Петербург"),
+        )
+
+        val fakePrefs = FakePreferencesDataSource()
+        fakePrefs.setLegacyCity("Москва")
+
+        val repository = CityRepository(CinemaApi(client), fakePrefs)
+        val matched = repository.tryMigrateLegacyCity(catalog, "Москва")
+
+        assertEquals(1, matched?.id)
+        assertEquals("Москва", matched?.name)
+    }
+
+    @Test
+    fun testLegacyCityMigrationClearsWhenNoMatchFound() = runTest {
+        val mockEngine = MockEngine { _ ->
+            respond(
+                content = """{"data": []}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+
+        val client = HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                    },
+                )
+            }
+        }
+
+        val catalog = listOf(
+            City(id = 1, name = "Москва"),
+        )
+
+        val fakePrefs = FakePreferencesDataSource()
+        fakePrefs.setLegacyCity("НеизвестныйГород")
+
+        val repository = CityRepository(CinemaApi(client), fakePrefs)
+        val matched = repository.tryMigrateLegacyCity(catalog, "НеизвестныйГород")
+
+        assertNull(matched)
+    }
+}
+
+private class FakePreferencesDataSource :
+    PreferencesDataSource(
+        dataStore = FakeDataStore(),
+    ) {
+    private var savedCity: City? = null
+
+    fun setLegacyCity(cityName: String) {
+        savedCity = City(id = -1, name = cityName)
+    }
+
+    override suspend fun saveCity(city: City) {
+        savedCity = city
+    }
+
+    override suspend fun clearLegacyCity() {
+        savedCity = null
+    }
+
+    override fun getCity(): Flow<City?> = flowOf(savedCity)
+}
+
+private class FakeDataStore : androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> {
+    override val data: Flow<androidx.datastore.preferences.core.Preferences>
+        get() = flowOf(androidx.datastore.preferences.core.emptyPreferences())
+
+    override suspend fun updateData(
+        transform:
+        suspend (t: androidx.datastore.preferences.core.Preferences) -> androidx.datastore.preferences.core.Preferences,
+    ): androidx.datastore.preferences.core.Preferences = androidx.datastore.preferences.core.emptyPreferences()
 }

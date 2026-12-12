@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -72,8 +73,8 @@ class ListFilmViewModel(
     private fun loadCity() =
         viewModelScope.launch {
             cityRepository.getCurrentCity().collect { city ->
-                city?.let {
-                    var targetCity = it
+                if (city != null) {
+                    var targetCity = city
                     if (targetCity.id == -1) {
                         val migrated = cityRepository.tryMigrateLegacyCity(_state.value.listCities, targetCity.name)
                         if (migrated != null) {
@@ -89,6 +90,8 @@ class ListFilmViewModel(
                     } else {
                         _state.update { state -> state.copy(city = targetCity.name) }
                     }
+                } else {
+                    _state.update { state -> state.copy(showCityPicker = true) }
                 }
             }
         }
@@ -105,6 +108,10 @@ class ListFilmViewModel(
             cityRepository.getCities()
                 .onSuccess { cities ->
                     _state.update { it.copy(listCities = cities) }
+                    val currentCity = cityRepository.getCurrentCity().first()
+                    if (currentCity != null && currentCity.id == -1) {
+                        cityRepository.tryMigrateLegacyCity(cities, currentCity.name)
+                    }
                 }
                 .onError {
                 }
@@ -194,7 +201,7 @@ class ListFilmViewModel(
                     TabType.TOMORROW -> {
                         selectedDate = zonedDateTime.plus(1, DateTimeUnit.DAY)
                         selectTab(action.tabType)
-                        loadMovie(selectedDate, currentCityId)
+                        loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY), currentCityId)
                     }
 
                     TabType.CALENDAR -> {

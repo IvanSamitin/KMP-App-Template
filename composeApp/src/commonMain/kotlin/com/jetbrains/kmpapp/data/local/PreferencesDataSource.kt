@@ -11,15 +11,24 @@ import com.jetbrains.kmpapp.domain.model.City
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
-    suspend fun saveCity(city: City) {
+open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
+    open suspend fun saveCity(city: City) {
         dataStore.edit { preferences ->
             preferences[CITY_ID_KEY] = city.id
             preferences[CITY_NAME_KEY] = city.name
+            preferences.remove(LEGACY_CITY_KEY)
         }
     }
 
-    fun getCity(): Flow<City?> = dataStore.data.map { preferences ->
+    open suspend fun clearLegacyCity() {
+        dataStore.edit { preferences ->
+            preferences.remove(LEGACY_CITY_KEY)
+            preferences.remove(CITY_ID_KEY)
+            preferences.remove(CITY_NAME_KEY)
+        }
+    }
+
+    open fun getCity(): Flow<City?> = dataStore.data.map { preferences ->
         val id = preferences[CITY_ID_KEY]
         val name = preferences[CITY_NAME_KEY]
         val legacyName = preferences[LEGACY_CITY_KEY]
@@ -32,27 +41,27 @@ class PreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    fun getCityId(): Flow<Int?> = dataStore.data.map { preferences ->
+    open fun getCityId(): Flow<Int?> = dataStore.data.map { preferences ->
         preferences[CITY_ID_KEY]
     }
 
-    suspend fun saveCities(name: Set<String>) {
+    open suspend fun saveCities(name: Set<String>) {
         dataStore.edit { preferences ->
             preferences[CITIES_KEY] = name
         }
     }
 
-    fun getCities(): Flow<Set<String>?> {
+    open fun getCities(): Flow<Set<String>?> {
         val preferences = dataStore.data
         return preferences.map { it[CITIES_KEY] }
     }
 
-    fun getIsLogin(): Flow<Boolean> {
+    open fun getIsLogin(): Flow<Boolean> {
         val preferences = dataStore.data
         return preferences.map { it[IS_LOGIN_KEY] ?: false }
     }
 
-    suspend fun saveIsLogin(isLogin: Boolean) {
+    open suspend fun saveIsLogin(isLogin: Boolean) {
         dataStore.edit { preferences ->
             preferences[IS_LOGIN_KEY] = isLogin
         }
