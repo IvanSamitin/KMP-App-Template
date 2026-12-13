@@ -5,9 +5,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jetbrains.kmpapp.domain.model.City
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -72,14 +75,38 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
         return preferences.map { it[CITIES_KEY] }
     }
 
-    open fun getIsLogin(): Flow<Boolean> {
-        val preferences = dataStore.data
-        return preferences.map { it[IS_LOGIN_KEY] ?: false }
-    }
+    // KINO-17: вход определяется наличием действующего accessToken,
+    // а не локальным флагом.
+    open fun getIsLogin(): Flow<Boolean> = getAccessToken().map { it != null }
 
     open suspend fun saveIsLogin(isLogin: Boolean) {
         dataStore.edit { preferences ->
             preferences[IS_LOGIN_KEY] = isLogin
+        }
+    }
+
+    open suspend fun saveAuthSession(accessToken: String, expiresAtMillis: Long) {
+        dataStore.edit { preferences ->
+            preferences[ACCESS_TOKEN_KEY] = accessToken
+            preferences[TOKEN_EXPIRES_AT_KEY] = expiresAtMillis
+            preferences[IS_LOGIN_KEY] = true
+        }
+    }
+
+    // Истёкший токен не возвращается: защищённые запросы уйдут без него
+    // и получат 401, что приведёт к переходу на вход.
+    @OptIn(ExperimentalTime::class)
+    open fun getAccessToken(): Flow<String?> = dataStore.data.map { preferences ->
+        val token = preferences[ACCESS_TOKEN_KEY]
+        val expiresAt = preferences[TOKEN_EXPIRES_AT_KEY] ?: 0L
+        if (token != null && expiresAt > Clock.System.now().toEpochMilliseconds()) token else null
+    }
+
+    open suspend fun clearAuthSession() {
+        dataStore.edit { preferences ->
+            preferences.remove(ACCESS_TOKEN_KEY)
+            preferences.remove(TOKEN_EXPIRES_AT_KEY)
+            preferences[IS_LOGIN_KEY] = false
         }
     }
 
@@ -90,5 +117,7 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
         private val LEGACY_CITY_KEY = stringPreferencesKey("city")
         private val CITIES_KEY = stringSetPreferencesKey("cities")
         private val IS_LOGIN_KEY = booleanPreferencesKey("is_login")
+        private val ACCESS_TOKEN_KEY = stringPreferencesKey("access_token")
+        private val TOKEN_EXPIRES_AT_KEY = longPreferencesKey("token_expires_at")
     }
 }

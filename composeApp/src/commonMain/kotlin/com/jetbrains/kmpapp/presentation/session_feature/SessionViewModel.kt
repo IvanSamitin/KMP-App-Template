@@ -11,6 +11,7 @@ import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
 import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -118,17 +119,18 @@ class SessionViewModel(
             is SessionAction.ToPayment -> {
                 val sessionId = _state.value.sessionUi?.session?.id ?: return
                 viewModelScope.launch {
-                    userRepository.getIsLogin().collect {
-                        if (!it) {
-                            NavigationChannel.sendEvent(NavigationEvent.NavigateToRegistration)
-                        } else {
-                            NavigationChannel.sendEvent(
-                                NavigationEvent.OnPaymentClick(
-                                    sessionId = sessionId,
-                                    seats = _state.value.selectedSeats,
-                                ),
-                            )
-                        }
+                    // Одно решение на клик: бесконечный collect приводил бы к повторной
+                    // навигации после входа. Выбор мест остаётся в этой ViewModel,
+                    // пока экран входа открыт поверх схемы.
+                    if (!userRepository.getIsLogin().first()) {
+                        NavigationChannel.sendEvent(NavigationEvent.NavigateToRegistration)
+                    } else {
+                        NavigationChannel.sendEvent(
+                            NavigationEvent.OnPaymentClick(
+                                sessionId = sessionId,
+                                seats = _state.value.selectedSeats,
+                            ),
+                        )
                     }
                 }
             }

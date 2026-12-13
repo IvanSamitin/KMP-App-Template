@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +82,8 @@ fun LoginScreen(
                 label = {
                     Text(text = "Логин")
                 },
+                isError = state.loginError != null,
+                supportingText = state.loginError?.let { { Text(text = it.asString()) } },
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Next,
                 ),
@@ -93,6 +97,8 @@ fun LoginScreen(
                 label = {
                     Text(text = "Пароль")
                 },
+                isError = state.passwordError != null,
+                supportingText = state.passwordError?.let { { Text(text = it.asString()) } },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
@@ -101,15 +107,32 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            state.generalError?.let { error ->
+                Text(
+                    text = error.asString(),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
             Spacer(Modifier.height(16.dp))
 
             Button(
                 onClick = {
                     onAction(LoginAction.Submit)
                 },
+                enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = "Войти")
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text(text = "Войти")
+                }
             }
 
             OutlinedButton(

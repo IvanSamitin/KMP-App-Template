@@ -1,19 +1,25 @@
 package com.jetbrains.kmpapp.data.network
 
 import com.jetbrains.kmpapp.AppConfig
+import com.jetbrains.kmpapp.data.dto.AuthErrorDto
 import com.jetbrains.kmpapp.data.dto.CalendarDto
+import com.jetbrains.kmpapp.data.dto.LoginRequestDto
+import com.jetbrains.kmpapp.data.dto.LogoutMessageDto
 import com.jetbrains.kmpapp.data.dto.PaymentDto
 import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
+import com.jetbrains.kmpapp.domain.model.AuthSession
 import com.jetbrains.kmpapp.domain.model.Cinema
 import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.DataResponse
 import com.jetbrains.kmpapp.domain.model.Order
 import com.jetbrains.kmpapp.domain.model.Schedule
 import com.jetbrains.kmpapp.domain.model.Session
+import com.jetbrains.kmpapp.domain.model.User
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.auth.AuthCircuitBreaker
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -56,6 +62,42 @@ class CinemaApi(private val client: HttpClient) {
         client.get("${AppConfig.BASE_URL}/session/$sessionId").body<DataResponse<Session>>().data
     }
 
+    // KINO-17: вход по имени пользователя. 401 — неверные данные (не «нет сети»),
+    // 422 — ошибки полей из корня ответа.
+    suspend fun login(name: String, password: String): Result<AuthSession, DataError> = try {
+        val response = client.post("${AppConfig.BASE_URL}/auth/login") {
+            // Вход не должен обрабатываться плагином Auth: 401 здесь —
+            // неверные данные, а не повод повторять запрос с токеном.
+            attributes.put(AuthCircuitBreaker, Unit)
+            contentType(ContentType.Application.Json)
+            setBody(LoginRequestDto(name = name, password = password))
+        }
+        Result.Success(response.body<DataResponse<AuthSession>>().data)
+    } catch (e: ResponseException) {
+        when (e.response.status.value) {
+            HttpStatusCode.Unauthorized.value -> Result.Error(DataError.Network.INVALID_CREDENTIALS)
+            HttpStatusCode.UnprocessableEntity.value -> Result.Error(
+                runCatching { e.response.body<AuthErrorDto>() }
+                    .map { DataError.Validation(message = it.message, fieldErrors = it.errors) }
+                    .getOrElse { DataError.Validation(message = null) },
+            )
+
+            else -> Result.Error(e.response.status.toNetworkError())
+        }
+    } catch (e: IOException) {
+        Result.Error(DataError.Network.NO_INTERNET)
+    } catch (e: Exception) {
+        Result.Error(DataError.Network.UNKNOWN)
+    }
+
+    suspend fun me(): Result<User, DataError> = safeCall {
+        client.get("${AppConfig.BASE_URL}/auth/me").body<DataResponse<User>>().data
+    }
+
+    suspend fun logout(): Result<String, DataError> = safeCall {
+        client.post("${AppConfig.BASE_URL}/auth/logout").body<DataResponse<LogoutMessageDto>>().data.message
+    }
+
     suspend fun getCities(cityId: Int): Result<City, DataError> = safeCall {
         client.get("${AppConfig.BASE_URL}/cinema") {
             parameter("city", cityId)
@@ -81,6 +123,7 @@ class CinemaApi(private val client: HttpClient) {
 
     private fun HttpStatusCode.toNetworkError(): DataError.Network = when (value) {
         HttpStatusCode.NotFound.value -> DataError.Network.NOT_FOUND
+        HttpStatusCode.Unauthorized.value -> DataError.Network.UNAUTHORIZED
         in 500..599 -> DataError.Network.SERVER_ERROR
         else -> DataError.Network.UNKNOWN
     }

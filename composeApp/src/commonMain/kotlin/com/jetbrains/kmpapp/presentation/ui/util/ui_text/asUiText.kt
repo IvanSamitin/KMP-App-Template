@@ -9,6 +9,7 @@ import kmp_app_template.composeapp.generated.resources.august
 import kmp_app_template.composeapp.generated.resources.december
 import kmp_app_template.composeapp.generated.resources.empty_text
 import kmp_app_template.composeapp.generated.resources.february
+import kmp_app_template.composeapp.generated.resources.invalid_credentials
 import kmp_app_template.composeapp.generated.resources.january
 import kmp_app_template.composeapp.generated.resources.july
 import kmp_app_template.composeapp.generated.resources.june
@@ -27,6 +28,7 @@ import kmp_app_template.composeapp.generated.resources.september
 import kmp_app_template.composeapp.generated.resources.server_error
 import kmp_app_template.composeapp.generated.resources.session_not_found
 import kmp_app_template.composeapp.generated.resources.short_password
+import kmp_app_template.composeapp.generated.resources.unauthorized
 import kmp_app_template.composeapp.generated.resources.unknown_error
 import kotlinx.datetime.Month
 import kotlinx.datetime.Month.APRIL
@@ -55,8 +57,20 @@ fun DataError.asUiText(): UiText = when (this) {
         Res.string.server_error,
     )
 
+    DataError.Network.UNAUTHORIZED -> UiText.StringResourceId(
+        Res.string.unauthorized,
+    )
+
+    DataError.Network.INVALID_CREDENTIALS -> UiText.StringResourceId(
+        Res.string.invalid_credentials,
+    )
+
     DataError.Network.UNKNOWN -> UiText.StringResourceId(
         Res.string.unknown_error,
+    )
+
+    is DataError.Validation -> UiText.DynamicString(
+        fieldErrors.values.firstOrNull()?.firstOrNull() ?: message ?: "",
     )
 }
 
