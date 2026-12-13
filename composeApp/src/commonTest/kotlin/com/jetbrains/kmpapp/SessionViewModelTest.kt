@@ -18,6 +18,7 @@ import com.jetbrains.kmpapp.presentation.session_feature.SessionAction
 import com.jetbrains.kmpapp.presentation.session_feature.SessionState
 import com.jetbrains.kmpapp.presentation.session_feature.SessionViewModel
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -372,7 +373,11 @@ class SessionViewModelTest {
 
         fun viewModel(sessionUi: SessionUi): SessionViewModel = SessionViewModel(
             sessionUi = sessionUi,
-            userRepository = UserRepository(SessionFakePreferencesDataSource(), api),
+            userRepository = UserRepository(
+                SessionFakePreferencesDataSource(),
+                api,
+                UnauthorizedHandler(SessionFakePreferencesDataSource(), client),
+            ),
             scheduleRepository = ScheduleRepository(api, InMemoryCache()),
         )
     }

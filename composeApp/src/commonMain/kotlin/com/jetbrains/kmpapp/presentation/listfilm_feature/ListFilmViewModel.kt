@@ -323,7 +323,7 @@ class ListFilmViewModel(
 
             is ListFilmAction.LogOut -> {
                 viewModelScope.launch {
-                    userRepository.saveIsLogin(false)
+                    userRepository.logout()
                 }
             }
 

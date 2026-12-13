@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.di
 import com.jetbrains.kmpapp.data.local.InMemoryCache
 import com.jetbrains.kmpapp.data.local.PreferencesDataSource
 import com.jetbrains.kmpapp.data.network.CinemaApi
+import com.jetbrains.kmpapp.data.network.cinemaHttpClientConfig
 import com.jetbrains.kmpapp.data.repository.CalendarRepository
 import com.jetbrains.kmpapp.data.repository.CinemaRepository
 import com.jetbrains.kmpapp.data.repository.CityRepository
@@ -27,14 +28,8 @@ import com.jetbrains.kmpapp.presentation.feature_registration.registration.Regis
 import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmViewModel
 import com.jetbrains.kmpapp.presentation.session_feature.SessionViewModel
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import io.ktor.client.HttpClient
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.logging.Logger
-import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.plugins.logging.SIMPLE
-import io.ktor.http.ContentType
-import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -48,28 +43,12 @@ expect val DataStoreModule: Module
 
 val dataModule = module {
     single {
-        val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
-        HttpClient {
-//            defaultRequest { url("https://rickandmortyapi.com/api/") }
-
-            // Ошибочные статусы (404, 5xx) должны бросать ResponseException,
-            // а не пытаться разобрать тело ошибки как успешный ответ.
-            expectSuccess = true
-
-            install(Logging) {
-                logger = Logger.SIMPLE
-            }
-
-            install(ContentNegotiation) {
-                json(json, contentType = ContentType.Any)
-            }
-        }
+        HttpClient(cinemaHttpClientConfig(get<PreferencesDataSource>()))
     }
+    singleOf(::UnauthorizedHandler)
     single<CinemaApi> {
-        CinemaApi(get())
+        val unauthorizedHandler: UnauthorizedHandler = get()
+        CinemaApi(get(), unauthorizedHandler::onUnauthorized)
     }
 
     singleOf(::InMemoryCache)

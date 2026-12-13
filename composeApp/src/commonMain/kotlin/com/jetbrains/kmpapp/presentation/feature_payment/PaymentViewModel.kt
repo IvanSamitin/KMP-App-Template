@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.presentation.feature_payment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.repository.OrderRepository
+import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.error_handling.onError
 import com.jetbrains.kmpapp.domain.error_handling.onSuccess
@@ -92,13 +93,19 @@ class PaymentViewModel(
                         )
                     }
                 }
-                .onError {
-                    _state.update {
-                        it.copy(
-                            isOrderDialogOpen = true,
-                            orderLoading = false,
-                            orderError = true,
-                        )
+                .onError { error ->
+                    if (error == DataError.Network.UNAUTHORIZED) {
+                        _state.update {
+                            it.copy(isOrderDialogOpen = false, orderLoading = false)
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isOrderDialogOpen = true,
+                                orderLoading = false,
+                                orderError = true,
+                            )
+                        }
                     }
                 }
         }
