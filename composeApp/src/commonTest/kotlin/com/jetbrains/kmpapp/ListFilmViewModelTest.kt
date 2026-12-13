@@ -28,6 +28,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
@@ -76,16 +77,21 @@ class ListFilmViewModelTest {
         viewModel.onAction(ListFilmAction.ChangeCinema(cinema11))
         awaitUntil { viewModel.state.value.selectedCinemaId == 11 }
 
-        // Город B сменился, но ответ /cinema?city=2 ещё не пришёл (задержан gate).
+        // Задерживаем и запись города в DataStore, и ответ /cinema?city=2.
+        prefs.saveCityGate = CompletableDeferred()
         viewModel.onAction(ListFilmAction.ChangeCity(City(id = 2, name = "Санкт-Петербург")))
-        awaitUntil { viewModel.state.value.listCinema.isEmpty() }
+
+        // Сразу после смены названия города каталог и выбор уже очищены,
+        // хотя запись города в DataStore ещё не завершилась.
+        assertEquals("Санкт-Петербург", viewModel.state.value.city)
+        assertTrue(viewModel.state.value.listCinema.isEmpty())
         assertNull(viewModel.state.value.selectedCinemaId)
-        assertNull(prefs.getSelectedCinemaId().first())
 
         // Кинотеатр 11 из предыдущего города выбрать нельзя.
         viewModel.onAction(ListFilmAction.ChangeCinema(cinema11))
         assertNull(viewModel.state.value.selectedCinemaId)
 
+        prefs.saveCityGate?.complete(Unit)
         harness.cityBCinemasGate.complete(Unit)
         awaitUntil { viewModel.state.value.listCinema.map { it.id } == listOf(21) }
         val cinema21 = viewModel.state.value.listCinema.first()
@@ -105,7 +111,8 @@ class ListFilmViewModelTest {
         awaitUntil { firstViewModel.state.value.listCinema.size == 2 }
         val cinema12 = firstViewModel.state.value.listCinema.first { it.id == 12 }
         firstViewModel.onAction(ListFilmAction.ChangeCinema(cinema12))
-        awaitUntil { prefs.getSelectedCinemaId().first() == 12 }
+        // Ждём подтверждения выбора на экране и пересоздаём ViewModel сразу после него.
+        awaitUntil { firstViewModel.state.value.selectedCinemaId == 12 }
         firstCollect.cancel()
         firstViewModel.viewModelScope.cancel()
 
@@ -117,6 +124,65 @@ class ListFilmViewModelTest {
                 secondViewModel.state.value.listCinema.size == 2
         }
         assertEquals(12, secondViewModel.state.value.selectedCinemaId)
+    }
+
+    @Test
+    fun selectionIsConfirmedOnlyAfterPersistAndSurvivesImmediateRecreation() = runTest {
+        val harness = ApiHarness()
+        harness.cityBCinemasGate.complete(Unit)
+        val prefs = InMemoryPreferences()
+        prefs.saveCity(City(id = 1, name = "Москва"))
+
+        val firstViewModel = harness.viewModel(prefs)
+        val firstCollect = backgroundScope.launch(mainDispatcher) { firstViewModel.state.collect {} }
+        awaitUntil { firstViewModel.state.value.listCinema.size == 2 }
+        val cinema12 = firstViewModel.state.value.listCinema.first { it.id == 12 }
+
+        // Запись выбранного ID задержана: выбор ещё не подтверждён в UI.
+        prefs.saveCinemaGate = CompletableDeferred()
+        firstViewModel.onAction(ListFilmAction.ChangeCinema(cinema12))
+        assertNull(firstViewModel.state.value.selectedCinemaId)
+
+        prefs.saveCinemaGate?.complete(Unit)
+        awaitUntil { firstViewModel.state.value.selectedCinemaId == 12 }
+        firstCollect.cancel()
+        firstViewModel.viewModelScope.cancel()
+
+        // Пересоздание сразу после подтверждения выбора на экране.
+        val secondViewModel = harness.viewModel(prefs)
+        backgroundScope.launch(mainDispatcher) { secondViewModel.state.collect {} }
+        awaitUntil {
+            secondViewModel.state.value.selectedCinemaId == 12 &&
+                secondViewModel.state.value.listCinema.size == 2
+        }
+    }
+
+    @Test
+    fun cancelledPendingPersistDoesNotConfirmSelection() = runTest {
+        val harness = ApiHarness()
+        harness.cityBCinemasGate.complete(Unit)
+        val prefs = InMemoryPreferences()
+        prefs.saveCity(City(id = 1, name = "Москва"))
+
+        val firstViewModel = harness.viewModel(prefs)
+        val firstCollect = backgroundScope.launch(mainDispatcher) { firstViewModel.state.collect {} }
+        awaitUntil { firstViewModel.state.value.listCinema.size == 2 }
+        val cinema12 = firstViewModel.state.value.listCinema.first { it.id == 12 }
+
+        // ViewModel уничтожается, пока запись ещё не завершилась.
+        prefs.saveCinemaGate = CompletableDeferred()
+        firstViewModel.onAction(ListFilmAction.ChangeCinema(cinema12))
+        firstCollect.cancel()
+        firstViewModel.viewModelScope.cancel()
+        prefs.saveCinemaGate?.complete(Unit)
+
+        assertNull(firstViewModel.state.value.selectedCinemaId)
+        assertNull(prefs.getSelectedCinemaId().first())
+
+        val secondViewModel = harness.viewModel(prefs)
+        backgroundScope.launch(mainDispatcher) { secondViewModel.state.collect {} }
+        awaitUntil { secondViewModel.state.value.listCinema.size == 2 }
+        assertNull(secondViewModel.state.value.selectedCinemaId)
     }
 }
 
@@ -168,7 +234,11 @@ private class InMemoryPreferences : PreferencesDataSource(NoOpDataStore()) {
     private val city = MutableStateFlow<City?>(null)
     private val selectedCinemaId = MutableStateFlow<Int?>(null)
 
+    var saveCityGate: CompletableDeferred<Unit>? = null
+    var saveCinemaGate: CompletableDeferred<Unit>? = null
+
     override suspend fun saveCity(city: City) {
+        saveCityGate?.await()
         this.city.value = city
         selectedCinemaId.value = null
     }
@@ -183,6 +253,7 @@ private class InMemoryPreferences : PreferencesDataSource(NoOpDataStore()) {
     override fun getCityId(): Flow<Int?> = city.map { it?.id }
 
     override suspend fun saveSelectedCinemaId(cinemaId: Int?) {
+        saveCinemaGate?.await()
         selectedCinemaId.value = cinemaId
     }
 

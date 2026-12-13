@@ -55,6 +55,7 @@ class ListFilmViewModel(
     private var selectedDate: LocalDate = zonedDateTime
     private var movieJob: Job? = null
     private var calendarJob: Job? = null
+    private var cinemaJob: Job? = null
 
     private val _state = MutableStateFlow(ListFilmState())
     val state = _state
@@ -165,7 +166,8 @@ class ListFilmViewModel(
     }
 
     private fun loadCinemas(cityId: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        cinemaJob?.cancel()
+        cinemaJob = viewModelScope.launch(Dispatchers.IO) {
             cinemaRepository.getCinemas(cityId)
                 .onSuccess { list ->
                     if (cityId == currentCityId) {
@@ -273,11 +275,24 @@ class ListFilmViewModel(
             }
 
             is ListFilmAction.ChangeCity -> {
-                viewModelScope.launch {
-                    _state.update { it.copy(city = action.city.name, showCityPicker = false) }
-                    if (action.city.id != currentCityId) {
+                if (action.city.id != currentCityId) {
+                    currentCityId = action.city.id
+                    _state.update {
+                        it.copy(
+                            city = action.city.name,
+                            showCityPicker = false,
+                            listCinema = emptyList(),
+                            selectedCinemaId = null,
+                        )
+                    }
+                    loadMovie(selectedDate, action.city.id)
+                    loadCalendar(action.city.id)
+                    loadCinemas(action.city.id)
+                    viewModelScope.launch {
                         cityRepository.saveCity(action.city)
                     }
+                } else {
+                    _state.update { it.copy(city = action.city.name, showCityPicker = false) }
                 }
             }
 
@@ -290,14 +305,14 @@ class ListFilmViewModel(
                 val belongsToCurrentCity = cinema.cityId == currentCityId &&
                     _state.value.listCinema.any { it.id == cinema.id }
                 if (belongsToCurrentCity) {
-                    _state.update {
-                        it.copy(
-                            selectedCinemaId = cinema.id,
-                            showCinemaPicker = false,
-                        )
-                    }
                     viewModelScope.launch {
                         cinemaRepository.saveSelectedCinemaId(cinema.id)
+                        _state.update {
+                            it.copy(
+                                selectedCinemaId = cinema.id,
+                                showCinemaPicker = false,
+                            )
+                        }
                     }
                 }
             }
