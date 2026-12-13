@@ -15,6 +15,7 @@ import com.jetbrains.kmpapp.data.repository.UserRepository
 import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmAction
 import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmViewModel
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -223,7 +224,7 @@ private class ApiHarness {
         return ListFilmViewModel(
             scheduleRepository = ScheduleRepository(api, cache),
             cityRepository = CityRepository(api, prefs),
-            userRepository = UserRepository(prefs, api),
+            userRepository = UserRepository(prefs, api, UnauthorizedHandler(prefs, HttpClient(engine))),
             calendarRepository = CalendarRepository(api),
             cinemaRepository = CinemaRepository(api, prefs, cache),
         )

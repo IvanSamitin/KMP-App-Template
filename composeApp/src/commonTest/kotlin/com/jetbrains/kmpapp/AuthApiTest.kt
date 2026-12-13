@@ -10,6 +10,7 @@ import com.jetbrains.kmpapp.data.network.cinemaHttpClientConfig
 import com.jetbrains.kmpapp.data.repository.UserRepository
 import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -184,7 +185,7 @@ class AuthApiTest {
         }
 
         val api = CinemaApi(HttpClient(engine, cinemaHttpClientConfig(prefs)))
-        val userRepository = UserRepository(prefs, api)
+        val userRepository = UserRepository(prefs, api, UnauthorizedHandler(prefs, HttpClient(engine)))
 
         fun respond(path: String, body: String, status: HttpStatusCode = HttpStatusCode.OK) {
             responses[path] = status to body

@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import com.jetbrains.kmpapp.data.dto.PaymentDto
 import com.jetbrains.kmpapp.data.local.InMemoryCache
 import com.jetbrains.kmpapp.data.local.PreferencesDataSource
 import com.jetbrains.kmpapp.data.network.CinemaApi
@@ -262,6 +263,36 @@ class LoginViewModelTest {
         assertEquals(NavigationEvent.NavigateToRegistration, events.last())
     }
 
+    @Test
+    fun twoConsecutiveSessionsEachTriggerOneNavigateToRegistrationOn401() = runTest {
+        val harness = Harness()
+        val events = collectNavigationEvents()
+
+        harness.respond("/auth/login", LOGIN_OK)
+        assertTrue(harness.userRepository.login("demo", "secret") is Result.Success)
+
+        harness.respond("/order", """{"data":null,"message":"Unauthenticated."}""", HttpStatusCode.Unauthorized)
+        val firstPayment = harness.api.payment(PaymentDto(sessionId = 1, seatIds = listOf(101)))
+        assertTrue(firstPayment is Result.Error)
+        awaitUntil { events.count { it is NavigationEvent.NavigateToRegistration } == 1 }
+
+        harness.api.payment(PaymentDto(sessionId = 1, seatIds = listOf(101)))
+        yield()
+        assertEquals(1, events.count { it is NavigationEvent.NavigateToRegistration })
+
+        harness.respond("/auth/login", LOGIN_OK_NEW)
+        assertTrue(harness.userRepository.login("demo", "secret") is Result.Success)
+
+        harness.respond("/order", """{"data":null,"message":"Unauthenticated."}""", HttpStatusCode.Unauthorized)
+        val secondPayment = harness.api.payment(PaymentDto(sessionId = 1, seatIds = listOf(101)))
+        assertTrue(secondPayment is Result.Error)
+        awaitUntil { events.count { it is NavigationEvent.NavigateToRegistration } == 2 }
+
+        harness.api.payment(PaymentDto(sessionId = 1, seatIds = listOf(101)))
+        yield()
+        assertEquals(2, events.count { it is NavigationEvent.NavigateToRegistration })
+    }
+
     private fun TestScope.collectNavigationEvents(): MutableList<NavigationEvent> {
         val events = mutableListOf<NavigationEvent>()
         backgroundScope.launch(mainDispatcher) {
@@ -301,7 +332,7 @@ class LoginViewModelTest {
         val client = HttpClient(engine, cinemaHttpClientConfig(prefs))
         private val unauthorizedHandler = UnauthorizedHandler(prefs, client)
         val api = CinemaApi(client, unauthorizedHandler::onUnauthorized)
-        val userRepository = UserRepository(prefs, api)
+        val userRepository = UserRepository(prefs, api, unauthorizedHandler)
 
         fun respond(path: String, body: String, status: HttpStatusCode = HttpStatusCode.OK) {
             responses[path] = status to body
@@ -350,6 +381,11 @@ class LoginViewModelTest {
     private companion object {
         val LOGIN_OK = """
             {"data":{"accessToken":"jwt-demo","tokenType":"bearer","expiresIn":3600,
+            "user":{"id":1,"name":"demo","email":"demo@kino.ru","createdAt":"x","updatedAt":"y"}}}
+        """.trimIndent()
+
+        val LOGIN_OK_NEW = """
+            {"data":{"accessToken":"jwt-new","tokenType":"bearer","expiresIn":3600,
             "user":{"id":1,"name":"demo","email":"demo@kino.ru","createdAt":"x","updatedAt":"y"}}}
         """.trimIndent()
 
