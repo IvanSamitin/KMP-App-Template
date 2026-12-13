@@ -2,10 +2,13 @@ package com.jetbrains.kmpapp.presentation.session_feature
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jetbrains.kmpapp.data.repository.ScheduleRepository
 import com.jetbrains.kmpapp.data.repository.UserRepository
+import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
+import com.jetbrains.kmpapp.presentation.ui.util.ui_text.asUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -13,26 +16,54 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SessionViewModel(private val sessionUi: SessionUi, private val userRepository: UserRepository) : ViewModel() {
-
-    private var hasLoadedInitialData = false
+class SessionViewModel(
+    private val sessionUi: SessionUi,
+    private val userRepository: UserRepository,
+    private val scheduleRepository: ScheduleRepository,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SessionState())
     val state = _state
-        .onStart {
-            if (!hasLoadedInitialData) {
-                loadData()
-                hasLoadedInitialData = true
-            }
-        }
+        .onStart { loadSession() }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = SessionState(),
         )
 
-    private fun loadData() {
-        _state.value = _state.value.copy(sessionUi = sessionUi)
+    // KINO-4: при каждом открытии схемы занятость мест запрашивается с сервера
+    // по ID сеанса. Снимок мест из афиши (sessionUi.session) не используется:
+    // место мог забронировать другой зритель на другом устройстве.
+    private fun loadSession() {
+        viewModelScope.launch {
+            _state.update { it.copy(sessionUi = sessionUi, isLoading = true, error = null) }
+            when (val result = scheduleRepository.getSession(sessionUi.session.id)) {
+                is Result.Success -> {
+                    val session = result.data
+                    _state.update { current ->
+                        val seatsById = session.listSelectedSeat.associateBy { it.id }
+                        // Выбранные места сверяются со свежей занятостью:
+                        // занятые другим устройством места больше выбрать нельзя.
+                        val selected = current.selectedSeats
+                            .mapNotNull { seatsById[it.id] }
+                            .filterNot { it.isReserved }
+                            .toSet()
+                        current.copy(
+                            sessionUi = (current.sessionUi ?: sessionUi).copy(session = session),
+                            isLoading = false,
+                            error = null,
+                            selectedSeats = selected,
+                            numberOfSelected = selected.size,
+                            summaryPrice = selected.size * (session.listSelectedSeat.minOfOrNull { it.price } ?: 0),
+                        )
+                    }
+                }
+
+                is Result.Error -> {
+                    _state.update { it.copy(isLoading = false, error = result.error.asUiText()) }
+                }
+            }
+        }
     }
 
     private fun updateDialog(isVisible: Boolean) {
@@ -49,10 +80,12 @@ class SessionViewModel(private val sessionUi: SessionUi, private val userReposit
 
             is SessionAction.SelectedSeat -> {
                 if (action.selectedSeat.size <= 5) {
+                    val minPrice = _state.value.sessionUi?.session?.listSelectedSeat
+                        ?.minOfOrNull { it.price } ?: 0
                     _state.value = _state.value.copy(
                         selectedSeats = action.selectedSeat,
                         numberOfSelected = action.selectedSeat.size,
-                        summaryPrice = action.selectedSeat.size * sessionUi.session.listSelectedSeat.minOf { it.price },
+                        summaryPrice = action.selectedSeat.size * minPrice,
                     )
                 } else {
                     updateDialog(true)
@@ -63,7 +96,12 @@ class SessionViewModel(private val sessionUi: SessionUi, private val userReposit
                 updateDialog(false)
             }
 
+            is SessionAction.Retry -> {
+                loadSession()
+            }
+
             is SessionAction.ToPayment -> {
+                val sessionId = _state.value.sessionUi?.session?.id ?: return
                 viewModelScope.launch {
                     userRepository.getIsLogin().collect {
                         if (!it) {
@@ -71,7 +109,7 @@ class SessionViewModel(private val sessionUi: SessionUi, private val userReposit
                         } else {
                             NavigationChannel.sendEvent(
                                 NavigationEvent.OnPaymentClick(
-                                    sessionId = _state.value.sessionUi?.session?.id!!,
+                                    sessionId = sessionId,
                                     seats = _state.value.selectedSeats,
                                 ),
                             )

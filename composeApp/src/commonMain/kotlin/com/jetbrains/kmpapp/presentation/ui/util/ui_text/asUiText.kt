@@ -25,6 +25,7 @@ import kmp_app_template.composeapp.generated.resources.october
 import kmp_app_template.composeapp.generated.resources.password_dont_match
 import kmp_app_template.composeapp.generated.resources.september
 import kmp_app_template.composeapp.generated.resources.server_error
+import kmp_app_template.composeapp.generated.resources.session_not_found
 import kmp_app_template.composeapp.generated.resources.short_password
 import kmp_app_template.composeapp.generated.resources.unknown_error
 import kotlinx.datetime.Month
@@ -44,6 +45,10 @@ import kotlinx.datetime.Month.SEPTEMBER
 fun DataError.asUiText(): UiText = when (this) {
     DataError.Network.NO_INTERNET -> UiText.StringResourceId(
         Res.string.no_internet,
+    )
+
+    DataError.Network.NOT_FOUND -> UiText.StringResourceId(
+        Res.string.session_not_found,
     )
 
     DataError.Network.SERVER_ERROR -> UiText.StringResourceId(

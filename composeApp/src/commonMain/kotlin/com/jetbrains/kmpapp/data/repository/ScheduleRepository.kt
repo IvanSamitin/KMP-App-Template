@@ -61,6 +61,10 @@ class ScheduleRepository(private val api: CinemaApi, private val inMemoryCache: 
         println(stringDate)
         return api.getSchedule(cityId = city, date = stringDate)
     }
+
+    // KINO-4: занятость мест всегда запрашивается с сервера по ID сеанса,
+    // без кеширования — снимок из афиши может устареть.
+    suspend fun getSession(sessionId: Int): Result<Session, DataError> = api.getSession(sessionId)
 }
 
 val hall1 = Hall(

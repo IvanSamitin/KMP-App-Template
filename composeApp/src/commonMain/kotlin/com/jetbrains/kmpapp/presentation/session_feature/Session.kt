@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jetbrains.kmpapp.presentation.ui.components.CinemaScreen
 import com.jetbrains.kmpapp.presentation.ui.components.CustomTopAppBar
+import com.jetbrains.kmpapp.presentation.ui.components.ErrorState
+import com.jetbrains.kmpapp.presentation.ui.components.LoadingIndicator
 import com.jetbrains.kmpapp.presentation.ui.theme.SeatColor
 import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
 import org.koin.compose.viewmodel.koinViewModel
@@ -67,58 +70,26 @@ fun SessionScreen(
         modifier = Modifier.fillMaxSize(),
     ) {
         CustomTopAppBar(
-            titleText = state.sessionUi?.movie?.name.toString(),
+            titleText = state.sessionUi?.movie?.name ?: "",
             backClick = { onAction(SessionAction.NavigateBack) },
         )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        when {
+            state.isLoading -> {
+                LoadingIndicator()
+            }
 
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Text(
-                text = state.sessionUi?.session?.startTime ?: "",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = state.sessionUi?.hall?.name ?: "",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = "Конец - ${state.sessionUi?.session?.endTime}",
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            state.error != null -> {
+                ErrorState(
+                    errorText = state.error.asString(),
+                    onClick = { onAction(SessionAction.Retry) },
+                )
+            }
 
-            Hall(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-                state = state,
-                onAction = onAction,
-            )
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SeatInfo(title = "Выбранно", color = SeatColor.freeSeat)
-                    SeatInfo(
-                        title = "${state.sessionUi?.session?.listSelectedSeat?.minOf { it.price }} Р",
-                        color = SeatColor.selectedSeat,
-                    )
-                    SeatInfo(title = "Занято", color = SeatColor.busySeat)
-                }
+            else -> {
+                SessionContent(state = state, onAction = onAction)
             }
         }
-        AnimatedVisibility(state.numberOfSelected != 0) {
+        AnimatedVisibility(!state.isLoading && state.error == null && state.numberOfSelected != 0) {
             FinallyPrice(state = state, onAction = onAction)
         }
 
@@ -141,6 +112,60 @@ fun SessionScreen(
                     Text(text = "За один раз можно заказть не более 5 билетов")
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SessionContent(
+    state: SessionState,
+    onAction: (SessionAction) -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .weight(1f)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Text(
+            text = state.sessionUi?.session?.startTime ?: "",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            text = state.sessionUi?.hall?.name ?: "",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            text = "Конец - ${state.sessionUi?.session?.endTime}",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+
+        Hall(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            state = state,
+            onAction = onAction,
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SeatInfo(title = "Выбранно", color = SeatColor.freeSeat)
+                SeatInfo(
+                    title = "${state.sessionUi?.session?.listSelectedSeat?.minOfOrNull { it.price } ?: 0} Р",
+                    color = SeatColor.selectedSeat,
+                )
+                SeatInfo(title = "Занято", color = SeatColor.busySeat)
+            }
         }
     }
 }
