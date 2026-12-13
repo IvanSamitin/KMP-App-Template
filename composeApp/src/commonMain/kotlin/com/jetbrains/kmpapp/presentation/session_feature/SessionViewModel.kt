@@ -36,14 +36,23 @@ class SessionViewModel(
             initialValue = SessionState(),
         )
 
+    // Номер последнего запроса занятости. Каждый loadSession() запускает
+    // отдельную корутину, и ответы могут приходить в обратном порядке
+    // (быстрый возврат на экран при медленном первом ответе). Применять
+    // результат — включая ошибку — может только последний запрос.
+    private var loadRequestId = 0
+
     // KINO-4: при каждом открытии схемы занятость мест запрашивается с сервера
     // по ID сеанса. Снимок мест из афиши (sessionUi.session) не используется:
     // место мог забронировать другой зритель на другом устройстве.
     private fun loadSession() {
+        val requestId = ++loadRequestId
         viewModelScope.launch {
             _state.update { it.copy(sessionUi = sessionUi, isLoading = true, error = null) }
             when (val result = scheduleRepository.getSession(sessionUi.session.id)) {
                 is Result.Success -> {
+                    // Устаревший ответ: пока ждали, стартовал более новый запрос.
+                    if (requestId != loadRequestId) return@launch
                     val session = result.data
                     _state.update { current ->
                         val seatsById = session.listSelectedSeat.associateBy { it.id }
@@ -65,6 +74,7 @@ class SessionViewModel(
                 }
 
                 is Result.Error -> {
+                    if (requestId != loadRequestId) return@launch
                     _state.update { it.copy(isLoading = false, error = result.error.asUiText()) }
                 }
             }

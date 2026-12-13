@@ -212,10 +212,80 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun staleFreeSeatsResponseDoesNotOverwriteNewerReservedState() = runTest {
+        val harness = Harness()
+        val firstResponseGate = CompletableDeferred<Unit>()
+        harness.responseGates[0] = firstResponseGate
+        // Первый ответ задержан: в нём место 101 ещё свободно.
+        harness.respond(1, sessionJson(sessionId = 1))
+
+        val viewModel = harness.viewModel(sessionUi(sessionId = 1))
+        val firstCollect = backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil { harness.requestedPaths.size == 1 }
+        assertTrue(viewModel.state.value.isLoading)
+
+        // Быстрый возврат на экран: второй запрос сразу показывает 101 занятым.
+        harness.respond(1, sessionJson(sessionId = 1, reservedSeatIds = setOf(101)))
+        firstCollect.cancel()
+        advanceTimeBy(1_000.milliseconds)
+        runCurrent()
+        backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil {
+            viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved
+        }
+
+        // Задержанный первый ответ (101 свободно) приходит после второго
+        // и не должен возвращать место в свободные.
+        firstResponseGate.complete(Unit)
+        awaitUntil { harness.respondedCount == 2 }
+        settle()
+
+        assertTrue(viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved)
+        assertFalse(viewModel.state.value.isLoading)
+        assertNull(viewModel.state.value.error)
+    }
+
+    @Test
+    fun staleErrorResponseDoesNotOverwriteNewerSuccessfulState() = runTest {
+        val harness = Harness()
+        val firstResponseGate = CompletableDeferred<Unit>()
+        harness.responseGates[0] = firstResponseGate
+        // Первый ответ задержан и завершится ошибкой 404.
+        harness.respond(
+            sessionId = 1,
+            body = """{"data":null,"message":"Not Found!"}""",
+            status = HttpStatusCode.NotFound,
+        )
+
+        val viewModel = harness.viewModel(sessionUi(sessionId = 1))
+        val firstCollect = backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil { harness.requestedPaths.size == 1 }
+
+        // Второй запрос успешен: место 101 занято.
+        harness.respond(1, sessionJson(sessionId = 1, reservedSeatIds = setOf(101)))
+        firstCollect.cancel()
+        advanceTimeBy(1_000.milliseconds)
+        runCurrent()
+        backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil {
+            viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved
+        }
+
+        // Устаревшая ошибка приходит последней и не должна затирать схему.
+        firstResponseGate.complete(Unit)
+        awaitUntil { harness.respondedCount == 2 }
+        settle()
+
+        assertNull(viewModel.state.value.error)
+        assertFalse(viewModel.state.value.isLoading)
+        assertTrue(viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved)
+    }
+
+    @Test
     fun loadingStateIsShownWhileSessionIsRequested() = runTest {
         val harness = Harness()
         val gate = CompletableDeferred<Unit>()
-        harness.responseGate = gate
+        harness.responseGates[0] = gate
         harness.respond(1, sessionJson(sessionId = 1))
 
         val viewModel = harness.viewModel(sessionUi(sessionId = 1))
@@ -259,13 +329,21 @@ class SessionViewModelTest {
     private class Harness {
         private val responses = mutableMapOf<Int, Pair<HttpStatusCode, String>>()
         val requestedPaths = mutableListOf<String>()
-        var responseGate: CompletableDeferred<Unit>? = null
+
+        // Гейты по номеру запроса (0-based): позволяют задержать конкретный
+        // ответ и доставить ответы в обратном порядке.
+        val responseGates = mutableMapOf<Int, CompletableDeferred<Unit>>()
+        var respondedCount = 0
 
         private val engine = MockEngine { request ->
+            val requestIndex = requestedPaths.size
             requestedPaths += request.url.encodedPath
-            responseGate?.await()
             val sessionId = request.url.encodedPath.substringAfterLast("/").toInt()
+            // Ответ фиксируется в момент запроса: последующая смена responses
+            // влияет только на новые запросы.
             val (status, body) = responses.getValue(sessionId)
+            responseGates[requestIndex]?.await()
+            respondedCount++
             respond(
                 content = body,
                 status = status,
@@ -297,6 +375,17 @@ class SessionViewModelTest {
             userRepository = UserRepository(SessionFakePreferencesDataSource(), api),
             scheduleRepository = ScheduleRepository(api, InMemoryCache()),
         )
+    }
+}
+
+// Даёт реальному диспетчеру Ktor доставить уже отправленный ответ
+// (наблюдаемого эффекта у «проигнорированного» ответа нет).
+@OptIn(ExperimentalCoroutinesApi::class)
+private suspend fun TestScope.settle() {
+    val deadline = TimeSource.Monotonic.markNow() + 300.milliseconds
+    while (deadline.hasNotPassedNow()) {
+        runCurrent()
+        yield()
     }
 }
 
