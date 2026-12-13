@@ -9,4 +9,6 @@ sealed interface SessionAction {
     data object CloseAlertDialog : SessionAction
 
     data object ToPayment : SessionAction
+
+    data object Retry : SessionAction
 }

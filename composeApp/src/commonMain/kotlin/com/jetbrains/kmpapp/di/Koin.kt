@@ -55,6 +55,10 @@ val dataModule = module {
         HttpClient {
 //            defaultRequest { url("https://rickandmortyapi.com/api/") }
 
+            // Ошибочные статусы (404, 5xx) должны бросать ResponseException,
+            // а не пытаться разобрать тело ошибки как успешный ответ.
+            expectSuccess = true
+
             install(Logging) {
                 logger = Logger.SIMPLE
             }
@@ -113,7 +117,7 @@ val viewModelModule = module {
     viewModelOf(::OrdersViewModel)
 
     viewModel { (sessionUi: SessionUi) ->
-        SessionViewModel(sessionUi, get())
+        SessionViewModel(sessionUi, get(), get())
     }
 
     viewModel { (sessionId: Int, seats: Set<Seat>) ->

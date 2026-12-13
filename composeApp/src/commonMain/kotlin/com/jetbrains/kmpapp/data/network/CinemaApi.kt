@@ -10,14 +10,18 @@ import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.DataResponse
 import com.jetbrains.kmpapp.domain.model.Order
 import com.jetbrains.kmpapp.domain.model.Schedule
+import com.jetbrains.kmpapp.domain.model.Session
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import kotlinx.io.IOException
 
 class CinemaApi(private val client: HttpClient) {
 
@@ -48,6 +52,16 @@ class CinemaApi(private val client: HttpClient) {
         }.body<DataResponse<List<Cinema>>>().data
     }
 
+    suspend fun getSession(sessionId: Int): Result<Session, DataError> = safeCall {
+        client.get("${AppConfig.BASE_URL}/session/$sessionId").body<DataResponse<Session>>().data
+    }
+
+    suspend fun getCities(cityId: Int): Result<City, DataError> = safeCall {
+        client.get("${AppConfig.BASE_URL}/cinema") {
+            parameter("city", cityId)
+        }.body<City>()
+    }
+
     suspend fun payment(paymentDto: PaymentDto): Result<Order, DataError> = safeCall {
         client.post("${AppConfig.BASE_URL}/order") {
             contentType(ContentType.Application.Json)
@@ -57,7 +71,17 @@ class CinemaApi(private val client: HttpClient) {
 
     private suspend fun <T> safeCall(apiCall: suspend () -> T): Result<T, DataError> = try {
         Result.Success(apiCall())
-    } catch (e: Exception) {
+    } catch (e: ResponseException) {
+        Result.Error(e.response.status.toNetworkError())
+    } catch (e: IOException) {
         Result.Error(DataError.Network.NO_INTERNET)
+    } catch (e: Exception) {
+        Result.Error(DataError.Network.UNKNOWN)
+    }
+
+    private fun HttpStatusCode.toNetworkError(): DataError.Network = when (value) {
+        HttpStatusCode.NotFound.value -> DataError.Network.NOT_FOUND
+        in 500..599 -> DataError.Network.SERVER_ERROR
+        else -> DataError.Network.UNKNOWN
     }
 }
