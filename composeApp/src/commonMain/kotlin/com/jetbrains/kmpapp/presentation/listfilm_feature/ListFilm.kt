@@ -88,6 +88,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
+import com.jetbrains.kmpapp.domain.filterScheduleByCinemaId
 import com.jetbrains.kmpapp.domain.model.CinemaSchedule
 import com.jetbrains.kmpapp.domain.model.HallSchedule
 import com.jetbrains.kmpapp.domain.model.Movie
@@ -144,8 +145,12 @@ fun SharedTransitionScope.ListFilmScreen(
         onAction(ListFilmAction.UpdateCityPicker)
     }
 
+    BackHandler(state.isMenuOpen && state.showCinemaPicker) {
+        onAction(ListFilmAction.UpdateCinemaPicker)
+    }
+
     BackHandler(
-        !(state.isMenuOpen && state.showCityPicker) &&
+        !(state.isMenuOpen && (state.showCityPicker || state.showCinemaPicker)) &&
             (state.isCalendarOpen || state.isMenuOpen),
     ) {
         onAction(ListFilmAction.CloseAllBottomShield)
@@ -400,96 +405,143 @@ fun BottomMenu(
     state: ListFilmState,
     onAction: (ListFilmAction) -> Unit,
 ) {
+    val selectedCinemaName = state.listCinema
+        .firstOrNull { it.id == state.selectedCinemaId }
+        ?.name
+
     AnimatedContent(
-        targetState = state.showCityPicker,
-    ) { isVisible ->
+        targetState = state.showCityPicker to state.showCinemaPicker,
+    ) { (showCityPicker, showCinemaPicker) ->
         Column(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(8.dp),
         ) {
-            if (!isVisible) {
-                if (state.isUserLogin) {
-                    Row(
-                        Modifier
-                            .padding(horizontal = 8.dp)
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column {
+            when {
+                showCityPicker -> {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                IconButton(onClick = { onAction(ListFilmAction.UpdateCityPicker) }) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                        contentDescription = null,
+                                    )
+                                }
+                            }
+
                             Text(
-                                text = "Профиль",
-                                style = MaterialTheme.typography.headlineMedium,
+                                text = "Выберете город",
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier,
                             )
-                            Text(
-                                text = "ivsers5@gmail.com",
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
+                            Spacer(Modifier.weight(1f))
                         }
-                        IconButton(onClick = {
-                            onAction(ListFilmAction.LogOut)
-                        }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                                contentDescription = null,
-                            )
+
+                        state.listCities.forEach {
+                            BottomMenuItem(text = it.name, enabled = true) {
+                                onAction(ListFilmAction.ChangeCity(it))
+                            }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                } else {
-                    Button(
-                        onClick = {
-                            onAction(ListFilmAction.NavigateToRegistration)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(text = "Войти", style = MaterialTheme.typography.titleLarge)
-                    }
-                }
-                BottomMenuItem(text = "Заказы", enabled = state.isUserLogin) {
-                    onAction(ListFilmAction.NavigateToOrders)
-                }
-                BottomMenuItem(text = "Город", enabled = true, extendedText = state.city) {
-                    onAction(ListFilmAction.UpdateCityPicker)
                 }
 
-                BottomMenuItem(text = "О кинотеатре", enabled = true) {
-                    onAction(ListFilmAction.NavigateToAboutCinema)
-                }
-            } else {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.CenterStart,
+                showCinemaPicker -> {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            IconButton(onClick = { onAction(ListFilmAction.UpdateCityPicker) }) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                IconButton(onClick = { onAction(ListFilmAction.UpdateCinemaPicker) }) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                        contentDescription = null,
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "Выберете кинотеатр",
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier,
+                            )
+                            Spacer(Modifier.weight(1f))
+                        }
+
+                        state.listCinema.forEach {
+                            BottomMenuItem(text = it.name, enabled = true) {
+                                onAction(ListFilmAction.ChangeCinema(it))
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    if (state.isUserLogin) {
+                        Row(
+                            Modifier
+                                .padding(horizontal = 8.dp)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Профиль",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                )
+                                Text(
+                                    text = "ivsers5@gmail.com",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                            IconButton(onClick = {
+                                onAction(ListFilmAction.LogOut)
+                            }) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                                     contentDescription = null,
                                 )
                             }
                         }
-
-                        Text(
-                            text = "Выберете город",
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier,
-                        )
-                        Spacer(Modifier.weight(1f))
-                    }
-
-                    state.listCities.forEach {
-                        BottomMenuItem(text = it.name, enabled = true) {
-                            onAction(ListFilmAction.ChangeCity(it))
+                        Spacer(Modifier.height(8.dp))
+                    } else {
+                        Button(
+                            onClick = {
+                                onAction(ListFilmAction.NavigateToRegistration)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = "Войти", style = MaterialTheme.typography.titleLarge)
                         }
+                    }
+                    BottomMenuItem(text = "Заказы", enabled = state.isUserLogin) {
+                        onAction(ListFilmAction.NavigateToOrders)
+                    }
+                    BottomMenuItem(text = "Город", enabled = true, extendedText = state.city) {
+                        onAction(ListFilmAction.UpdateCityPicker)
+                    }
+                    BottomMenuItem(text = "Кинотеатр", enabled = true, extendedText = selectedCinemaName) {
+                        onAction(ListFilmAction.UpdateCinemaPicker)
+                    }
+                    BottomMenuItem(text = "О кинотеатре", enabled = true) {
+                        onAction(ListFilmAction.NavigateToAboutCinema)
                     }
                 }
             }
@@ -543,6 +595,10 @@ fun SharedTransitionScope.FilmItem(
     onAction: (ListFilmAction) -> Unit,
     scrollState: LazyListState = rememberLazyListState(),
 ) {
+    val cinemaSchedules = remember(schedule, state.selectedCinemaId) {
+        filterScheduleByCinemaId(schedule, state.selectedCinemaId)
+    }
+
     LazyColumn(
         modifier = modifier
             .width(350.dp)
@@ -630,15 +686,26 @@ fun SharedTransitionScope.FilmItem(
         item {
             Spacer(Modifier.height(8.dp))
 
-            schedule.listCinemaSchedule.forEachIndexed { index, schedules ->
-                CinemaDropDownMenu(
-                    isOpen = schedule.listCinemaSchedule.size == 1,
-                    cinemaSchedule = schedules,
-                    movie = schedule.movie,
-                    onAction = onAction,
+            if (cinemaSchedules.isEmpty()) {
+                Text(
+                    text = "Нет сеансов в выбранном кинотеатре",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
                 )
-                if (schedule.listCinemaSchedule.size - 1 != index) {
-                    Spacer(modifier = Modifier.height(8.dp))
+            } else {
+                cinemaSchedules.forEachIndexed { index, schedules ->
+                    CinemaDropDownMenu(
+                        isOpen = cinemaSchedules.size == 1,
+                        cinemaSchedule = schedules,
+                        movie = schedule.movie,
+                        onAction = onAction,
+                    )
+                    if (cinemaSchedules.size - 1 != index) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
                 }
             }
 

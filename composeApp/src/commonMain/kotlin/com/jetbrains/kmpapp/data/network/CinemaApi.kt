@@ -48,12 +48,6 @@ class CinemaApi(private val client: HttpClient) {
         }.body<DataResponse<List<Cinema>>>().data
     }
 
-    suspend fun getCities(cityId: Int): Result<City, DataError> = safeCall {
-        client.get("${AppConfig.BASE_URL}/cinema") {
-            parameter("city", cityId)
-        }.body<City>()
-    }
-
     suspend fun payment(paymentDto: PaymentDto): Result<Order, DataError> = safeCall {
         client.post("${AppConfig.BASE_URL}/order") {
             contentType(ContentType.Application.Json)

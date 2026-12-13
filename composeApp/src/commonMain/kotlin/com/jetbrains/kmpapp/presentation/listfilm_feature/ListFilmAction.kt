@@ -1,5 +1,6 @@
 package com.jetbrains.kmpapp.presentation.listfilm_feature
 
+import com.jetbrains.kmpapp.domain.model.Cinema
 import com.jetbrains.kmpapp.domain.model.City
 import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
@@ -23,6 +24,10 @@ sealed interface ListFilmAction {
     data class ChangeCity(val city: City) : ListFilmAction
 
     data object UpdateCityPicker : ListFilmAction
+
+    data class ChangeCinema(val cinema: Cinema) : ListFilmAction
+
+    data object UpdateCinemaPicker : ListFilmAction
 
     data object LogOut : ListFilmAction
 
