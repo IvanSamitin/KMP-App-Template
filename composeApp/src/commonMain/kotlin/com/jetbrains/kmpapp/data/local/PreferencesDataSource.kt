@@ -75,8 +75,6 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
         return preferences.map { it[CITIES_KEY] }
     }
 
-    // KINO-17: вход определяется наличием действующего accessToken,
-    // а не локальным флагом.
     open fun getIsLogin(): Flow<Boolean> = getAccessToken().map { it != null }
 
     open suspend fun saveIsLogin(isLogin: Boolean) {
@@ -93,8 +91,6 @@ open class PreferencesDataSource(private val dataStore: DataStore<Preferences>) 
         }
     }
 
-    // Истёкший токен не возвращается: защищённые запросы уйдут без него
-    // и получат 401, что приведёт к переходу на вход.
     @OptIn(ExperimentalTime::class)
     open fun getAccessToken(): Flow<String?> = dataStore.data.map { preferences ->
         val token = preferences[ACCESS_TOKEN_KEY]

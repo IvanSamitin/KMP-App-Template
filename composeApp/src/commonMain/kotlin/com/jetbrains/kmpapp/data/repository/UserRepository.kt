@@ -18,8 +18,6 @@ class UserRepository(private val preferencesDataSource: PreferencesDataSource, p
 
     suspend fun saveIsLogin(isLogin: Boolean) = preferencesDataSource.saveIsLogin(isLogin)
 
-    // KINO-17: реальный вход через POST /auth/login; токен и время истечения
-    // сохраняются только при успехе. expiresIn — в секундах.
     @OptIn(ExperimentalTime::class)
     suspend fun login(name: String, password: String): Result<AuthSession, DataError> =
         api.login(name = name, password = password).onSuccess { session ->
@@ -27,6 +25,7 @@ class UserRepository(private val preferencesDataSource: PreferencesDataSource, p
                 accessToken = session.accessToken,
                 expiresAtMillis = Clock.System.now().toEpochMilliseconds() + session.expiresIn * 1000,
             )
+            api.invalidateTokenCache()
         }
 
     suspend fun me(): Result<User, DataError> = api.me()
@@ -37,8 +36,8 @@ class UserRepository(private val preferencesDataSource: PreferencesDataSource, p
         return result
     }
 
-    // 401 на защищённом запросе: токен сбрасывается, пользователь ведётся на вход.
     suspend fun clearSession() {
         preferencesDataSource.clearAuthSession()
+        api.invalidateTokenCache()
     }
 }

@@ -119,9 +119,6 @@ class SessionViewModel(
             is SessionAction.ToPayment -> {
                 val sessionId = _state.value.sessionUi?.session?.id ?: return
                 viewModelScope.launch {
-                    // Одно решение на клик: бесконечный collect приводил бы к повторной
-                    // навигации после входа. Выбор мест остаётся в этой ViewModel,
-                    // пока экран входа открыт поверх схемы.
                     if (!userRepository.getIsLogin().first()) {
                         NavigationChannel.sendEvent(NavigationEvent.NavigateToRegistration)
                     } else {

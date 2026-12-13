@@ -1,25 +1,25 @@
 package com.jetbrains.kmpapp.data.network
 
 import com.jetbrains.kmpapp.data.local.PreferencesDataSource
+import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.providers.BearerAuthProvider
 import io.ktor.client.plugins.auth.providers.BearerTokens
-import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.http.ContentType
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.util.AttributeKey
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 
-// Единая конфигурация HttpClient для DI и тестов.
-// KINO-17: Authorization: Bearer добавляется ко всем защищённым запросам
-// (/order, /auth/me, /auth/logout) плагином Ktor Auth.
+private val BearerProviderKey = AttributeKey<BearerAuthProvider>("BearerProvider")
+
 fun cinemaHttpClientConfig(preferencesDataSource: PreferencesDataSource): HttpClientConfig<*>.() -> Unit = {
-    // Ошибочные статусы (401, 404, 5xx) должны бросать ResponseException,
-    // а не пытаться разобрать тело ошибки как успешный ответ.
     expectSuccess = true
 
     install(Logging) {
@@ -36,21 +36,33 @@ fun cinemaHttpClientConfig(preferencesDataSource: PreferencesDataSource): HttpCl
         )
     }
 
+    val bearerProvider = BearerAuthProvider(
+        refreshTokens = {
+            preferencesDataSource.getAccessToken().first()?.let { BearerTokens(it, "") }
+        },
+        loadTokens = {
+            preferencesDataSource.getAccessToken().first()?.let { BearerTokens(it, "") }
+        },
+        sendWithoutRequestCallback = { request ->
+            isProtectedPath(request.url.build().encodedPath)
+        },
+        realm = null,
+    )
+
     install(Auth) {
-        bearer {
-            loadTokens {
-                preferencesDataSource.getAccessToken().first()?.let { BearerTokens(it, "") }
-            }
-            // Своего refresh-токена нет: перечитываем сохранённый accessToken
-            // (например, после входа) и повторяем запрос; если токена нет или
-            // он недействителен, ответ 401 доходит до вызывающего кода.
-            refreshTokens {
-                preferencesDataSource.getAccessToken().first()?.let { BearerTokens(it, "") }
-            }
-            sendWithoutRequest { request ->
-                val path = request.url.build().encodedPath
-                path.endsWith("/order") || path.endsWith("/auth/me") || path.endsWith("/auth/logout")
-            }
-        }
+        providers.add(bearerProvider)
     }
+
+    install(
+        createClientPlugin("BearerProviderRegistry") {
+            client.attributes.put(BearerProviderKey, bearerProvider)
+        },
+    )
+}
+
+fun isProtectedPath(path: String): Boolean =
+    path.endsWith("/order") || path.endsWith("/auth/me") || path.endsWith("/auth/logout")
+
+fun HttpClient.clearBearerTokenCache() {
+    attributes.getOrNull(BearerProviderKey)?.clearToken()
 }

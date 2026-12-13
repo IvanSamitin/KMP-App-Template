@@ -28,6 +28,7 @@ import com.jetbrains.kmpapp.presentation.feature_registration.registration.Regis
 import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmViewModel
 import com.jetbrains.kmpapp.presentation.session_feature.SessionViewModel
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import io.ktor.client.HttpClient
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -42,12 +43,12 @@ expect val DataStoreModule: Module
 
 val dataModule = module {
     single {
-        // Конфигурация (expectSuccess, Bearer-токен на защищённых запросах)
-        // общая с тестами: cinemaHttpClientConfig.
         HttpClient(cinemaHttpClientConfig(get<PreferencesDataSource>()))
     }
+    singleOf(::UnauthorizedHandler)
     single<CinemaApi> {
-        CinemaApi(get())
+        val unauthorizedHandler: UnauthorizedHandler = get()
+        CinemaApi(get(), unauthorizedHandler::onUnauthorized)
     }
 
     singleOf(::InMemoryCache)
@@ -99,7 +100,7 @@ val viewModelModule = module {
     }
 
     viewModel { (sessionId: Int, seats: Set<Seat>) ->
-        PaymentViewModel(sessionId, seats, get(), get(), get(), get(), get())
+        PaymentViewModel(sessionId, seats, get(), get(), get(), get())
     }
 
     viewModelOf(::MovieDetailsViewModel)

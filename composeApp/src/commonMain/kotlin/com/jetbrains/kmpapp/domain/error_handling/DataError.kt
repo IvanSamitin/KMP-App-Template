@@ -10,6 +10,5 @@ sealed interface DataError : Error {
         UNKNOWN,
     }
 
-    // 422: message и ошибки полей errors находятся в корне ответа.
     data class Validation(val message: String?, val fieldErrors: Map<String, List<String>> = emptyMap()) : DataError
 }

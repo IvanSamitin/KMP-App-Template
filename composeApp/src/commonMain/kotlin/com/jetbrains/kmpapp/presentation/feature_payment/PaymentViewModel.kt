@@ -3,7 +3,6 @@ package com.jetbrains.kmpapp.presentation.feature_payment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.repository.OrderRepository
-import com.jetbrains.kmpapp.data.repository.UserRepository
 import com.jetbrains.kmpapp.domain.error_handling.DataError
 import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.error_handling.onError
@@ -26,7 +25,6 @@ class PaymentViewModel(
     private val sessionId: Int,
     private val seats: Set<Seat>,
     private val orderRepository: OrderRepository,
-    private val userRepository: UserRepository,
     private val validateCardNumber: ValidateCardNumber,
     private val validateCardDate: ValidateCardDate,
     private val validateCvc: ValidateCvc,
@@ -96,14 +94,10 @@ class PaymentViewModel(
                     }
                 }
                 .onError { error ->
-                    // KINO-17: 401 на защищённом запросе — токен сбрасывается,
-                    // пользователь ведётся на вход, бронь не создаётся.
                     if (error == DataError.Network.UNAUTHORIZED) {
-                        userRepository.clearSession()
                         _state.update {
                             it.copy(isOrderDialogOpen = false, orderLoading = false)
                         }
-                        sendNavigationEvent(NavigationEvent.NavigateToRegistration)
                     } else {
                         _state.update {
                             it.copy(

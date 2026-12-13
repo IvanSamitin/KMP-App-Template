@@ -7,9 +7,13 @@ import com.jetbrains.kmpapp.data.local.InMemoryCache
 import com.jetbrains.kmpapp.data.local.PreferencesDataSource
 import com.jetbrains.kmpapp.data.network.CinemaApi
 import com.jetbrains.kmpapp.data.network.cinemaHttpClientConfig
+import com.jetbrains.kmpapp.data.repository.CalendarRepository
+import com.jetbrains.kmpapp.data.repository.CinemaRepository
+import com.jetbrains.kmpapp.data.repository.CityRepository
 import com.jetbrains.kmpapp.data.repository.OrderRepository
 import com.jetbrains.kmpapp.data.repository.ScheduleRepository
 import com.jetbrains.kmpapp.data.repository.UserRepository
+import com.jetbrains.kmpapp.domain.error_handling.Result
 import com.jetbrains.kmpapp.domain.model.Hall
 import com.jetbrains.kmpapp.domain.model.Movie
 import com.jetbrains.kmpapp.domain.model.Seat
@@ -21,11 +25,14 @@ import com.jetbrains.kmpapp.presentation.feature_payment.PaymentAction
 import com.jetbrains.kmpapp.presentation.feature_payment.PaymentViewModel
 import com.jetbrains.kmpapp.presentation.feature_registration.login.LoginAction
 import com.jetbrains.kmpapp.presentation.feature_registration.login.LoginViewModel
+import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmAction
+import com.jetbrains.kmpapp.presentation.listfilm_feature.ListFilmViewModel
 import com.jetbrains.kmpapp.presentation.session_feature.SessionAction
 import com.jetbrains.kmpapp.presentation.session_feature.SessionViewModel
 import com.jetbrains.kmpapp.presentation.ui.model.SessionUi
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationChannel
 import com.jetbrains.kmpapp.presentation.ui.util.NavigationEvent
+import com.jetbrains.kmpapp.presentation.ui.util.UnauthorizedHandler
 import com.jetbrains.kmpapp.presentation.ui.util.ui_text.UiText
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -191,7 +198,6 @@ class LoginViewModelTest {
             sessionId = 1,
             seats = setOf(Seat(id = 101, rowNumber = 1, seatNumber = 1, price = 900, isReserved = false)),
             orderRepository = OrderRepository(harness.api),
-            userRepository = harness.userRepository,
             validateCardNumber = ValidateCardNumber(),
             validateCardDate = ValidateCardDate(),
             validateCvc = ValidateCvc(),
@@ -208,6 +214,52 @@ class LoginViewModelTest {
         assertFalse(harness.prefs.getIsLogin().first())
         // Защищённый запрос уходил с Bearer-токеном.
         assertTrue(harness.authorizations.all { it == "Bearer jwt-demo" })
+    }
+
+    @Test
+    fun me401ClearsSessionAndNavigatesToLoginOnce() = runTest {
+        val harness = Harness()
+        harness.prefs.saveAuthSession("jwt-demo", Clock.System.now().toEpochMilliseconds() + 3_600_000)
+        harness.respond(
+            "/auth/me",
+            """{"data":null,"message":"Unauthenticated."}""",
+            HttpStatusCode.Unauthorized,
+        )
+        val events = collectNavigationEvents()
+
+        val first = harness.userRepository.me()
+        assertTrue(first is Result.Error)
+        assertNull(harness.prefs.tokenState.value)
+        awaitUntil { events.isNotEmpty() }
+        assertEquals(NavigationEvent.NavigateToRegistration, events.last())
+
+        val second = harness.userRepository.me()
+        assertTrue(second is Result.Error)
+
+        assertEquals(1, events.count { it is NavigationEvent.NavigateToRegistration })
+    }
+
+    @Test
+    fun logoutClearsTokenAndBookingRequiresLoginAgain() = runTest {
+        val harness = Harness()
+        harness.prefs.saveAuthSession("jwt-demo", Clock.System.now().toEpochMilliseconds() + 3_600_000)
+        harness.respond("/auth/logout", """{"data":{"message":"Successfully logged out"}}""")
+        harness.respond("/session/1", sessionJson())
+        val events = collectNavigationEvents()
+
+        val listFilmViewModel = harness.listFilmViewModel()
+        listFilmViewModel.onAction(ListFilmAction.LogOut)
+        awaitUntil { harness.prefs.tokenState.value == null }
+
+        assertFalse(harness.prefs.getIsLogin().first())
+        assertEquals("Bearer jwt-demo", harness.authorizations.first())
+
+        val sessionViewModel = harness.sessionViewModel(sessionId = 1)
+        backgroundScope.launch(mainDispatcher) { sessionViewModel.state.collect {} }
+        awaitUntil { sessionViewModel.state.value.sessionUi != null && !sessionViewModel.state.value.isLoading }
+        sessionViewModel.onAction(SessionAction.ToPayment)
+        awaitUntil { events.isNotEmpty() }
+        assertEquals(NavigationEvent.NavigateToRegistration, events.last())
     }
 
     private fun TestScope.collectNavigationEvents(): MutableList<NavigationEvent> {
@@ -246,7 +298,9 @@ class LoginViewModelTest {
             )
         }
 
-        val api = CinemaApi(HttpClient(engine, cinemaHttpClientConfig(prefs)))
+        val client = HttpClient(engine, cinemaHttpClientConfig(prefs))
+        private val unauthorizedHandler = UnauthorizedHandler(prefs, client)
+        val api = CinemaApi(client, unauthorizedHandler::onUnauthorized)
         val userRepository = UserRepository(prefs, api)
 
         fun respond(path: String, body: String, status: HttpStatusCode = HttpStatusCode.OK) {
@@ -254,6 +308,14 @@ class LoginViewModelTest {
         }
 
         fun loginViewModel(): LoginViewModel = LoginViewModel(userRepository)
+
+        fun listFilmViewModel(): ListFilmViewModel = ListFilmViewModel(
+            scheduleRepository = ScheduleRepository(api, InMemoryCache()),
+            cityRepository = CityRepository(api, prefs),
+            userRepository = userRepository,
+            calendarRepository = CalendarRepository(api),
+            cinemaRepository = CinemaRepository(api, prefs, InMemoryCache()),
+        )
 
         fun sessionViewModel(sessionId: Int): SessionViewModel = SessionViewModel(
             sessionUi = buildSessionUi(sessionId),

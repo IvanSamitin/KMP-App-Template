@@ -52,10 +52,6 @@ class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
         }
     }
 
-    // KINO-17: реальный вход через POST /auth/login (по имени, не по email).
-    // При успехе токен сохранён в UserRepository — возвращаемся на схему,
-    // где ждут прежний sessionId и выбранные места. При отказе остаёмся
-    // на экране входа и показываем ошибку.
     private fun submit() {
         if (_state.value.isLoading) return
         _state.update {
@@ -70,13 +66,11 @@ class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
                 .onError { error ->
                     _state.update {
                         when (error) {
-                            // 401: неверные данные, а не отсутствие сети.
                             DataError.Network.INVALID_CREDENTIALS -> it.copy(
                                 isLoading = false,
                                 passwordError = error.asUiText(),
                             )
 
-                            // 422: ошибки полей из корня ответа.
                             is DataError.Validation -> it.copy(
                                 isLoading = false,
                                 loginError = error.fieldErrors["name"]?.firstOrNull()

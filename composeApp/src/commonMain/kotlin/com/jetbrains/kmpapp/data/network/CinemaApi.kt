@@ -29,7 +29,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.io.IOException
 
-class CinemaApi(private val client: HttpClient) {
+class CinemaApi(private val client: HttpClient, private val onUnauthorized: suspend () -> Unit = {}) {
 
     suspend fun getCity(): Result<List<City>, DataError> = safeCall {
         client.get("${AppConfig.BASE_URL}/city").body<DataResponse<List<City>>>().data
@@ -62,12 +62,8 @@ class CinemaApi(private val client: HttpClient) {
         client.get("${AppConfig.BASE_URL}/session/$sessionId").body<DataResponse<Session>>().data
     }
 
-    // KINO-17: вход по имени пользователя. 401 — неверные данные (не «нет сети»),
-    // 422 — ошибки полей из корня ответа.
     suspend fun login(name: String, password: String): Result<AuthSession, DataError> = try {
         val response = client.post("${AppConfig.BASE_URL}/auth/login") {
-            // Вход не должен обрабатываться плагином Auth: 401 здесь —
-            // неверные данные, а не повод повторять запрос с токеном.
             attributes.put(AuthCircuitBreaker, Unit)
             contentType(ContentType.Application.Json)
             setBody(LoginRequestDto(name = name, password = password))
@@ -111,10 +107,18 @@ class CinemaApi(private val client: HttpClient) {
         }.body<Order>()
     }
 
+    fun invalidateTokenCache() {
+        client.clearBearerTokenCache()
+    }
+
     private suspend fun <T> safeCall(apiCall: suspend () -> T): Result<T, DataError> = try {
         Result.Success(apiCall())
     } catch (e: ResponseException) {
-        Result.Error(e.response.status.toNetworkError())
+        val error = e.response.status.toNetworkError()
+        if (error == DataError.Network.UNAUTHORIZED) {
+            onUnauthorized()
+        }
+        Result.Error(error)
     } catch (e: IOException) {
         Result.Error(DataError.Network.NO_INTERNET)
     } catch (e: Exception) {

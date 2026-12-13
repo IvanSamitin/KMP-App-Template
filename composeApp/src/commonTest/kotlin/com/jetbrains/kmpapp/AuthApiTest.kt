@@ -232,5 +232,10 @@ class AuthApiTest {
             {"data":{"accessToken":"jwt-demo","tokenType":"bearer","expiresIn":3600,
             "user":{"id":1,"name":"demo","email":"demo@kino.ru","createdAt":"x","updatedAt":"y"}}}
         """.trimIndent()
+
+        val LOGIN_OK_NEW = """
+            {"data":{"accessToken":"jwt-new","tokenType":"bearer","expiresIn":3600,
+            "user":{"id":1,"name":"demo","email":"demo@kino.ru","createdAt":"x","updatedAt":"y"}}}
+        """.trimIndent()
     }
 }
