@@ -27,7 +27,12 @@ class SessionViewModel(
         .onStart { loadSession() }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
+            // Без grace-периода: collectAsStateWithLifecycle отписывается при уходе
+            // с экрана и подписывается заново при возврате (в т.ч. быстром, с оплаты).
+            // Каждая новая подписка запускает onStart -> loadSession, поэтому
+            // занятость обновляется при каждом возврате на экран, а не только
+            // после 5 секунд отсутствия подписчика.
+            started = SharingStarted.WhileSubscribed(),
             initialValue = SessionState(),
         )
 
@@ -54,7 +59,7 @@ class SessionViewModel(
                             error = null,
                             selectedSeats = selected,
                             numberOfSelected = selected.size,
-                            summaryPrice = selected.size * (session.listSelectedSeat.minOfOrNull { it.price } ?: 0),
+                            summaryPrice = selected.sumOf { it.price },
                         )
                     }
                 }
@@ -80,12 +85,12 @@ class SessionViewModel(
 
             is SessionAction.SelectedSeat -> {
                 if (action.selectedSeat.size <= 5) {
-                    val minPrice = _state.value.sessionUi?.session?.listSelectedSeat
-                        ?.minOfOrNull { it.price } ?: 0
                     _state.value = _state.value.copy(
                         selectedSeats = action.selectedSeat,
                         numberOfSelected = action.selectedSeat.size,
-                        summaryPrice = action.selectedSeat.size * minPrice,
+                        // Сумма — по ценам конкретных выбранных мест,
+                        // а не количество * минимальная цена зала.
+                        summaryPrice = action.selectedSeat.sumOf { it.price },
                     )
                 } else {
                     updateDialog(true)

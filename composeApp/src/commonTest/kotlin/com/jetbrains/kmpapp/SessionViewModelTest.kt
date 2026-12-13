@@ -154,12 +154,15 @@ class SessionViewModelTest {
         // Другое устройство забронировало место 101.
         harness.respond(1, sessionJson(sessionId = 1, reservedSeatIds = setOf(101)))
 
-        // Повторное открытие схемы: подписка возобновилась после паузы.
+        // Быстрый возврат на экран (например, с оплаты): пауза всего 1 секунда,
+        // подписка возобновляется на той же ViewModel — занятость обязана обновиться.
         firstCollect.cancel()
-        advanceTimeBy(6_000.milliseconds)
+        advanceTimeBy(1_000.milliseconds)
         runCurrent()
         backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
-        awaitUntil { viewModel.state.value.isSchemeLoaded() }
+        awaitUntil {
+            viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved
+        }
 
         val seat101 = viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }
         assertTrue(seat101.isReserved)
@@ -170,6 +173,42 @@ class SessionViewModelTest {
             listOf("/session/1", "/session/1"),
             harness.requestedPaths.map { it.substringAfter("/api") },
         )
+    }
+
+    @Test
+    fun summaryPriceIsSumOfSelectedSeatPricesAndRecalculatedOnQuickReturn() = runTest {
+        val harness = Harness()
+        harness.respond(1, sessionJson(sessionId = 1, prices = mapOf(102 to 1200)))
+
+        val viewModel = harness.viewModel(sessionUi(sessionId = 1))
+        val firstCollect = backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil { viewModel.state.value.isSchemeLoaded() }
+
+        val seats = viewModel.state.value.sessionUi!!.session.listSelectedSeat
+        val seat101 = seats.first { it.id == 101 }
+        val seat102 = seats.first { it.id == 102 }
+        viewModel.onAction(SessionAction.SelectedSeat(setOf(seat101, seat102)))
+
+        // Сумма по ценам выбранных мест: 900 + 1200, а не 2 * минимальная цена.
+        assertEquals(2100, viewModel.state.value.summaryPrice)
+        assertEquals(2, viewModel.state.value.numberOfSelected)
+
+        // Место 101 забронировано другим устройством; быстрый возврат с оплаты.
+        harness.respond(
+            1,
+            sessionJson(sessionId = 1, reservedSeatIds = setOf(101), prices = mapOf(102 to 1200)),
+        )
+        firstCollect.cancel()
+        advanceTimeBy(1_000.milliseconds)
+        runCurrent()
+        backgroundScope.launch(mainDispatcher) { viewModel.state.collect {} }
+        awaitUntil {
+            viewModel.state.value.sessionUi!!.session.listSelectedSeat.first { it.id == 101 }.isReserved
+        }
+
+        // Осталось только место 102 — сумма пересчитана по его цене.
+        assertEquals(1, viewModel.state.value.numberOfSelected)
+        assertEquals(1200, viewModel.state.value.summaryPrice)
     }
 
     @Test
@@ -273,15 +312,19 @@ private suspend fun TestScope.awaitUntil(condition: () -> Boolean) {
     }
 }
 
-private fun seatJson(id: Int, row: Int, number: Int, reserved: Boolean): String =
-    """{"id":$id,"rowNumber":$row,"seatNumber":$number,"price":900,"isReserved":$reserved}"""
+private fun seatJson(id: Int, row: Int, number: Int, reserved: Boolean, price: Int = 900): String =
+    """{"id":$id,"rowNumber":$row,"seatNumber":$number,"price":$price,"isReserved":$reserved}"""
 
-private fun sessionJson(sessionId: Int, reservedSeatIds: Set<Int> = emptySet()): String {
+private fun sessionJson(
+    sessionId: Int,
+    reservedSeatIds: Set<Int> = emptySet(),
+    prices: Map<Int, Int> = emptyMap(),
+): String {
     val seats = listOf(
-        seatJson(101, 1, 1, 101 in reservedSeatIds),
-        seatJson(102, 1, 2, 102 in reservedSeatIds),
-        seatJson(103, 2, 1, 103 in reservedSeatIds),
-        seatJson(104, 2, 2, 104 in reservedSeatIds),
+        seatJson(101, 1, 1, 101 in reservedSeatIds, prices[101] ?: 900),
+        seatJson(102, 1, 2, 102 in reservedSeatIds, prices[102] ?: 900),
+        seatJson(103, 2, 1, 103 in reservedSeatIds, prices[103] ?: 900),
+        seatJson(104, 2, 2, 104 in reservedSeatIds, prices[104] ?: 900),
     ).joinToString(",")
     return """{"data":{"id":$sessionId,"hallScheduleId":4,"hallId":2,""" +
         """"startTime":"2026-12-10 19:00:00","endTime":"2026-12-10 21:00:00","listSelectedSeat":[$seats]}}"""
