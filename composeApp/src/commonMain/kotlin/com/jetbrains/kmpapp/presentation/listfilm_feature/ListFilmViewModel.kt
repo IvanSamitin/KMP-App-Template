@@ -3,6 +3,7 @@ package com.jetbrains.kmpapp.presentation.listfilm_feature
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jetbrains.kmpapp.data.repository.CalendarRepository
+import com.jetbrains.kmpapp.data.repository.CinemaRepository
 import com.jetbrains.kmpapp.data.repository.CityRepository
 import com.jetbrains.kmpapp.data.repository.ScheduleRepository
 import com.jetbrains.kmpapp.data.repository.UserRepository
@@ -41,10 +42,11 @@ class ListFilmViewModel(
     private val cityRepository: CityRepository,
     private val userRepository: UserRepository,
     private val calendarRepository: CalendarRepository,
+    private val cinemaRepository: CinemaRepository,
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
-    private var currentCityId: Int = 1
+    private var currentCityId: Int? = null
 
     val currentMoment: Instant = Clock.System.now()
     val localZone = TimeZone.currentSystemDefault()
@@ -53,6 +55,7 @@ class ListFilmViewModel(
     private var selectedDate: LocalDate = zonedDateTime
     private var movieJob: Job? = null
     private var calendarJob: Job? = null
+    private var cinemaJob: Job? = null
 
     private val _state = MutableStateFlow(ListFilmState())
     val state = _state
@@ -83,10 +86,25 @@ class ListFilmViewModel(
                     }
 
                     if (targetCity.id != -1) {
+                        val cityChanged = targetCity.id != currentCityId
                         currentCityId = targetCity.id
-                        _state.update { state -> state.copy(city = targetCity.name) }
+                        if (cityChanged) {
+                            val restoredCinemaId = cinemaRepository.getSelectedCinemaId().first()
+                            _state.update { state ->
+                                state.copy(
+                                    city = targetCity.name,
+                                    listCinema = emptyList(),
+                                    selectedCinemaId = restoredCinemaId,
+                                )
+                            }
+                        } else {
+                            _state.update { state -> state.copy(city = targetCity.name) }
+                        }
                         loadMovie(selectedDate, targetCity.id)
                         loadCalendar(targetCity.id)
+                        if (cityChanged || _state.value.listCinema.isEmpty()) {
+                            loadCinemas(targetCity.id)
+                        }
                     } else {
                         _state.update { state -> state.copy(city = targetCity.name) }
                     }
@@ -117,7 +135,7 @@ class ListFilmViewModel(
                 }
         }
 
-    private fun loadMovie(date: LocalDate, cityId: Int = currentCityId) {
+    private fun loadMovie(date: LocalDate, cityId: Int) {
         movieJob?.cancel()
         movieJob = viewModelScope.launch(Dispatchers.IO) {
             delay(100)
@@ -132,7 +150,7 @@ class ListFilmViewModel(
         }
     }
 
-    private fun loadCalendar(cityId: Int = currentCityId) {
+    private fun loadCalendar(cityId: Int) {
         calendarJob?.cancel()
         calendarJob = viewModelScope.launch {
             calendarRepository.getCalendar(cityId)
@@ -143,6 +161,25 @@ class ListFilmViewModel(
                 }
                 .onError { error ->
                     _state.update { it.copy(calendarLoading = true) }
+                }
+        }
+    }
+
+    private fun loadCinemas(cityId: Int) {
+        cinemaJob?.cancel()
+        cinemaJob = viewModelScope.launch(Dispatchers.IO) {
+            cinemaRepository.getCinemas(cityId)
+                .onSuccess { list ->
+                    if (cityId == currentCityId) {
+                        val currentSelection = _state.value.selectedCinemaId
+                        val validSelection = currentSelection?.takeIf { id -> list.any { it.id == id } }
+                        _state.update { it.copy(listCinema = list, selectedCinemaId = validSelection) }
+                        if (currentSelection != null && validSelection == null) {
+                            cinemaRepository.saveSelectedCinemaId(null)
+                        }
+                    }
+                }
+                .onError { error ->
                 }
         }
     }
@@ -186,7 +223,7 @@ class ListFilmViewModel(
                             isCalendarOpen = false,
                         )
                     }
-                    loadMovie(action.data, currentCityId)
+                    currentCityId?.let { loadMovie(action.data, it) }
                 }
             }
 
@@ -195,13 +232,13 @@ class ListFilmViewModel(
                     TabType.TODAY -> {
                         selectedDate = zonedDateTime
                         selectTab(action.tabType)
-                        loadMovie(zonedDateTime, currentCityId)
+                        currentCityId?.let { loadMovie(zonedDateTime, it) }
                     }
 
                     TabType.TOMORROW -> {
                         selectedDate = zonedDateTime.plus(1, DateTimeUnit.DAY)
                         selectTab(action.tabType)
-                        loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY), currentCityId)
+                        currentCityId?.let { loadMovie(zonedDateTime.plus(1, DateTimeUnit.DAY), it) }
                     }
 
                     TabType.CALENDAR -> {
@@ -232,20 +269,56 @@ class ListFilmViewModel(
                         isCalendarOpen = false,
                         isMenuOpen = false,
                         showCityPicker = false,
+                        showCinemaPicker = false,
                     )
                 }
             }
 
             is ListFilmAction.ChangeCity -> {
-                viewModelScope.launch {
+                if (action.city.id != currentCityId) {
                     currentCityId = action.city.id
+                    _state.update {
+                        it.copy(
+                            city = action.city.name,
+                            showCityPicker = false,
+                            listCinema = emptyList(),
+                            selectedCinemaId = null,
+                        )
+                    }
+                    loadMovie(selectedDate, action.city.id)
+                    loadCalendar(action.city.id)
+                    loadCinemas(action.city.id)
+                    viewModelScope.launch {
+                        cityRepository.saveCity(action.city)
+                    }
+                } else {
                     _state.update { it.copy(city = action.city.name, showCityPicker = false) }
-                    cityRepository.saveCity(action.city)
                 }
             }
 
             is ListFilmAction.UpdateCityPicker -> {
                 _state.update { it.copy(showCityPicker = !it.showCityPicker) }
+            }
+
+            is ListFilmAction.ChangeCinema -> {
+                val cinema = action.cinema
+                val belongsToCurrentCity = cinema.cityId == currentCityId &&
+                    _state.value.listCinema.any { it.id == cinema.id }
+                if (belongsToCurrentCity) {
+                    viewModelScope.launch {
+                        cinemaRepository.saveSelectedCinemaId(cinema.id)
+                        _state.update {
+                            it.copy(
+                                selectedCinemaId = cinema.id,
+                                showCinemaPicker = false,
+                            )
+                        }
+                    }
+                }
+            }
+
+            is ListFilmAction.UpdateCinemaPicker -> {
+                _state.update { it.copy(showCinemaPicker = !it.showCinemaPicker) }
             }
 
             is ListFilmAction.LogOut -> {

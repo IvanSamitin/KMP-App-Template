@@ -267,41 +267,49 @@ val hallSchedules1 = listOf(hallSchedule1, hallSchedule2, hallSchedule3)
 val hallSchedules2 = listOf(hallSchedule4, hallSchedule5)
 
 val cinema1 = Cinema(
+    id = 1,
     name = "Крутой кинчик",
     address = "ул. Пушкина, дом 288",
-    city = "Энгельс",
-    contactNumber = "+7 (934) 654-35-89",
     workingHours = "11:00 - 01:00",
+    contactNumber = "+7 (934) 654-35-89",
+    cityId = 1,
+    city = "Энгельс",
     latitude = 51.48774,
     longitude = 46.12517,
 )
 
 val cinema2 = Cinema(
+    id = 2,
     name = "Суперский кинчик",
     address = "ул. Тельмана, дом 1488",
-    city = "Саратов",
-    contactNumber = "+7 (987) 768-78-23",
     workingHours = "10:00 - 02:00",
+    contactNumber = "+7 (987) 768-78-23",
+    cityId = 2,
+    city = "Саратов",
     latitude = 51.54125,
     longitude = 46.01445,
 )
 
 val cinemaSchedule1 = CinemaSchedule(
+    cinemaId = cinema1.id,
     cinema = cinema1,
     listHallSchedule = hallSchedules1,
 )
 
 val cinemaSchedule2 = CinemaSchedule(
+    cinemaId = cinema1.id,
     cinema = cinema1,
     listHallSchedule = hallSchedules2,
 )
 
 val cinemaSchedule3 = CinemaSchedule(
+    cinemaId = cinema2.id,
     cinema = cinema2,
     listHallSchedule = hallSchedules1,
 )
 
 val cinemaSchedule4 = CinemaSchedule(
+    cinemaId = cinema2.id,
     cinema = cinema2,
     listHallSchedule = hallSchedules2,
 )
