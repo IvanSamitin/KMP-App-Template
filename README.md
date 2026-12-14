@@ -1,27 +1,65 @@
-# Kotlin Multiplatform app template
+# CinemaPro — Kotlin Multiplatform Cinema App
 
-[![official project](http://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-This is a basic Kotlin Multiplatform app template for Android and iOS. It includes shared business logic and data handling, and a shared UI implementation using Compose Multiplatform.
+**CinemaPro** — современное кроссплатформенное приложение (Android & iOS), разработанное на базе Kotlin Multiplatform и Compose Multiplatform. Приложение позволяет просматривать расписание кинотеатров, выбирать сеансы, интерактивно управлять схемой зала с актуальной занятостью мест в реальном времени, проходить аутентификацию по JWT Bearer токену и оформлять заказы/билеты.
 
-> The template is also available [with native UI written in Jetpack Compose and SwiftUI](https://github.com/kotlin/KMP-App-Template-Native).
->
-> The [`amper` branch](https://github.com/Kotlin/KMP-App-Template/tree/amper) showcases the same project configured with [Amper](https://github.com/JetBrains/amper).
+---
 
-![Screenshots of the app](images/screenshots.png)
+## 🛠 Технологический стек
 
-### Technologies
+- **UI:** [Compose Multiplatform](https://jb.gg/compose) (Material 3 + Adaptive UI)
+- **Навигация:** Jetpack Navigation / Compose Navigation
+- **Сетевой клиент:** [Ktor](https://ktor.io/) (с плагином `Auth` для JWT Bearer, логированием и ContentNegotiation)
+- **Внедрение зависимостей (DI):** [Koin](https://github.com/InsertKoinIO/koin)
+- **Сериализация:** `kotlinx.serialization`
+- **Локальное хранение:** `androidx.datastore` (Preferences DataStore)
+- **Дата и время:** `kotlinx-datetime`
+- **Загрузка изображений:** Coil 3
+- **Тестирование:** `kotlinx-coroutines-test`, Ktor `MockEngine`, JUnit, Kotlin Test
 
-The data displayed by the app is from [The Metropolitan Museum of Art Collection API](https://metmuseum.github.io/).
+---
 
-The app uses the following multiplatform dependencies in its implementation:
+## 📱 Основной функционал
 
-- [Compose Multiplatform](https://jb.gg/compose) for UI
-- [Compose Navigation](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-navigation-routing.html)
-- [Ktor](https://ktor.io/) for networking
-- [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) for JSON handling
-- [Coil](https://github.com/coil-kt/coil) for image loading
-- [Koin](https://github.com/InsertKoinIO/koin) for dependency injection
+### 1. Выбор города и кинотеатра
+- Выбор города с автоматической миграцией старого формата (Legacy City) и фильтрацией каталога кинотеатров.
+- Сохранение выбранного кинотеатра и города в DataStore.
 
-> These are just some of the possible libraries to use for these tasks with Kotlin Multiplatform, and their usage here isn't a strong recommendation for these specific libraries over the available alternatives. You can find a wide variety of curated multiplatform libraries in the [kmp-awesome](https://github.com/terrakok/kmp-awesome) repository.
+### 2. Расписание и афиша
+- Календарь сеансов с фильтрацией по датам и кинотеатрам.
+- Детали фильмов (описание, рейтинг, жанры, хронометраж, постеры).
+
+### 3. Интерактивная схема зала и занятость мест (KINO-4)
+- **Запрос занятости по ID сеанса:** при открытии схемы запрашивается актуальное состояние с сервера (`GET /api/session/{id}`), а не статический снимок из афиши.
+- **Двухсессионная проверка:** одно и то же место корректно отображается как занятое на сеансе А и свободное на сеансе B.
+- **Синхронизация при возврате:** если место было забронировано с другого устройства во время отсутствия пользователя (например, при переходе на оплату и обратно), при возврате на схему занятость обновляется, выбор сбрасывается, а заблокированное место становится недоступным для выбора.
+- Обработка состояний загрузки (`LoadingIndicator`) и ошибок (`ErrorState` с кнопкой «Обновить»).
+
+### 4. Авторизация и безопасность (KINO-17)
+- **Вход по имени пользователя (`POST /api/auth/login`):** сохранение `accessToken` и времени истечения (`expiresIn`) в DataStore.
+- **Защищённые запросы:** автоматическое добавление заголовка `Authorization: Bearer <token>` ко всем защищённым эндпоинтам (`/order`, `/auth/me`, `/auth/logout`) с помощью кастомной конфигурации плагина Ktor Auth (`cinemaHttpClientConfig`).
+- **Синхронизация кеша токена:** явное управление `BearerAuthProvider` и сброс кеша (`clearBearerTokenCache`) при логине, логауте и получении 401.
+- **Обработка 401 и 422:**
+  - Ошибка 401 при входе отображается как «Неверное имя или пароль» (без ошибочного определения отсутствия сети).
+  - Ошибка 422 парсит валидационные ошибки полей из корня ответа (`errors`).
+  - Глобальный обработчик `UnauthorizedHandler` перехватывает 401 на любом защищённом запросе, очищает недействительную сессию и выполняет переход на экран входа ровно один раз за сессию.
+- **Возврат к выбору:** после успешного входа пользователь возвращается на схему с сохранёнными сеансом (`sessionId`) и выбранными местами, готовыми к отправке на оплату.
+
+---
+
+## 🧪 Тестирование
+
+Проект покрыт unit-тестами с использованием `MockEngine` и `UnconfinedTestDispatcher`:
+- **`AuthApiTest`** — проверка контрактов авторизации (`login`, `me`, `logout`), передачи Bearer-токена, обработки 401/422, истечения срока действия токена и очистки кеша.
+- **`LoginViewModelTest`** — сценарии успешного входа с возвратом к выбранным местам, неверного пароля без отправки защищённых запросов, валидации 422 и обработки 401 на защищённых эндпоинтах.
+- **`SessionViewModelTest`** — проверка занятости на двух сеансах одного зала, повторного открытия схемы при бронировании с другого устройства, гонки запросов (`loadRequestId`) и обработки ошибок.
+- **`ListFilmViewModelTest`** — смена города/кинотеатра и очистка каталога.
+
+---
+
+## 🚀 Сборка и запуск
+
+### Запуск тестов
+```bash
+./gradlew test
